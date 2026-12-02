@@ -1,0 +1,96 @@
+using MirrorWorld.Core;
+using OpenTK.Mathematics;
+
+namespace MirrorWorld.World;
+
+public readonly record struct CollisionResult(Vector2 Position, Vector2 Velocity, bool IsGrounded);
+
+public sealed class CollisionResolver
+{
+    private const float EdgeEpsilon = 0.001f;
+
+    public CollisionResult MoveAndCollide(
+        TileMap map,
+        WorldId world,
+        Vector2 position,
+        Vector2 size,
+        Vector2 velocity,
+        float gravitySign,
+        float dt)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+
+        Vector2 nextPos = position;
+        Vector2 nextVel = velocity;
+
+        nextPos.X += nextVel.X * dt;
+        ResolveHorizontal(map, world, size, ref nextPos, ref nextVel);
+
+        nextPos.Y += nextVel.Y * dt;
+        bool grounded = ResolveVertical(map, world, size, gravitySign, ref nextPos, ref nextVel);
+
+        return new CollisionResult(nextPos, nextVel, grounded);
+    }
+
+    private static void ResolveHorizontal(
+        TileMap map, WorldId world, Vector2 size, ref Vector2 pos, ref Vector2 vel)
+    {
+        float maxWorldX = map.Columns * map.TileSize - size.X;
+        if (pos.X < 0f)
+        {
+            pos.X = 0f;
+            vel.X = 0f;
+        }
+        else if (pos.X > maxWorldX)
+        {
+            pos.X = maxWorldX;
+            vel.X = 0f;
+        }
+
+        var bounds = new Box2(pos.X, pos.Y + EdgeEpsilon, pos.X + size.X, pos.Y + size.Y - EdgeEpsilon);
+        foreach (Box2 tile in map.GetOverlappingSolidTiles(world, bounds))
+        {
+            if (vel.X > 0f)
+            {
+                pos.X = MathF.Min(pos.X, tile.Min.X - size.X);
+                vel.X = 0f;
+            }
+            else if (vel.X < 0f)
+            {
+                pos.X = MathF.Max(pos.X, tile.Max.X);
+                vel.X = 0f;
+            }
+        }
+    }
+
+    private static bool ResolveVertical(
+        TileMap map, WorldId world, Vector2 size, float gravitySign, ref Vector2 pos, ref Vector2 vel)
+    {
+        bool grounded = false;
+        var bounds = new Box2(pos.X + EdgeEpsilon, pos.Y, pos.X + size.X - EdgeEpsilon, pos.Y + size.Y);
+
+        foreach (Box2 tile in map.GetOverlappingSolidTiles(world, bounds))
+        {
+            if (vel.Y < 0f)
+            {
+                pos.Y = MathF.Max(pos.Y, tile.Max.Y);
+                vel.Y = 0f;
+                if (gravitySign > 0f)
+                {
+                    grounded = true;
+                }
+            }
+            else if (vel.Y > 0f)
+            {
+                pos.Y = MathF.Min(pos.Y, tile.Min.Y - size.Y);
+                vel.Y = 0f;
+                if (gravitySign < 0f)
+                {
+                    grounded = true;
+                }
+            }
+        }
+
+        return grounded;
+    }
+}
