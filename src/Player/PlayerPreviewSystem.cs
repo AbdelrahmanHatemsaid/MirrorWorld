@@ -1,13 +1,17 @@
 using MirrorWorld.Core;
+using MirrorWorld.Rendering;
 using MirrorWorld.World;
 using OpenTK.Mathematics;
 
-namespace MirrorWorld.Rendering;
+namespace MirrorWorld.Player;
 
-public sealed class SpriteShowcaseSystem : IGameSystem, IDisposable
+public sealed class PlayerPreviewSystem : IGameSystem, IDisposable
 {
     private readonly Camera2D _camera = new();
     private readonly LevelRenderer _levelRenderer = new();
+    private readonly CharacterRenderer _characterRenderer = new();
+    private readonly PhysicsSystem _physics = new();
+
     private ShaderProgram? _shader;
     private SpriteBatch? _batch;
     private Texture2D? _tileset;
@@ -15,6 +19,8 @@ public sealed class SpriteShowcaseSystem : IGameSystem, IDisposable
     private Texture2D? _items;
     private LevelData? _level;
     private TileMap? _tileMap;
+    private Character? _realPlayer;
+    private Character? _mirrorPlayer;
     private bool _disposed;
 
     public void Init(GameContext c)
@@ -24,27 +30,40 @@ public sealed class SpriteShowcaseSystem : IGameSystem, IDisposable
         _tileset = Texture2D.FromFile("assets/sprites/tileset.png");
         _characters = Texture2D.FromFile("assets/sprites/characters.png");
         _items = Texture2D.FromFile("assets/sprites/items.png");
-        _level = LevelLoader.LoadFromFile("assets/levels/level1_first_reflection.json");
-        _tileMap = new TileMap(_level);
+        LoadLevel("assets/levels/level1_first_reflection.json");
     }
 
     public void Update(float dt, GameContext c)
     {
+        if (_tileMap == null || _realPlayer == null || _mirrorPlayer == null)
+        {
+            return;
+        }
+
+        if (c.CurrentInput.Restart)
+        {
+            _realPlayer = Character.CreateAtSpawn(_tileMap, WorldId.Real);
+            _mirrorPlayer = Character.CreateAtSpawn(_tileMap, WorldId.Mirror);
+            return;
+        }
+
+        _physics.Step(_realPlayer, c.CurrentInput, _tileMap, dt);
+        _physics.Step(_mirrorPlayer, c.CurrentInput, _tileMap, dt);
     }
 
     public void Render(GameContext c)
     {
         if (_batch == null || _tileset == null || _characters == null || _items == null
-            || _level == null || _tileMap == null)
+            || _level == null || _tileMap == null || _realPlayer == null || _mirrorPlayer == null)
         {
             return;
         }
 
         var layout = ViewportLayout.Compute(c.ViewportWidth, c.ViewportHeight);
-        RenderWorld(layout.RealViewport, GameConstants.RealWorldClearColor, WorldId.Real, Matrix4.Identity);
+        RenderWorld(layout.RealViewport, GameConstants.RealWorldClearColor, _realPlayer, Matrix4.Identity);
 
         var reflect = Matrix4.CreateScale(1f, -1f, 1f);
-        RenderWorld(layout.MirrorViewport, GameConstants.MirrorWorldClearColor, WorldId.Mirror, reflect);
+        RenderWorld(layout.MirrorViewport, GameConstants.MirrorWorldClearColor, _mirrorPlayer, reflect);
 
         ViewportLayout.EndScissorPass(layout.FullContentViewport);
         RenderMirrorLine(_batch, _tileset);
@@ -66,16 +85,20 @@ public sealed class SpriteShowcaseSystem : IGameSystem, IDisposable
         _disposed = true;
     }
 
-    private void RenderWorld(ViewportRect viewport, Color4 clearColor, WorldId world, Matrix4 transform)
+    private void LoadLevel(string path)
+    {
+        _level = LevelLoader.LoadFromFile(path);
+        _tileMap = new TileMap(_level);
+        _realPlayer = Character.CreateAtSpawn(_tileMap, WorldId.Real);
+        _mirrorPlayer = Character.CreateAtSpawn(_tileMap, WorldId.Mirror);
+    }
+
+    private void RenderWorld(ViewportRect viewport, Color4 clearColor, Character player, Matrix4 transform)
     {
         ViewportLayout.BeginWorldPass(viewport, clearColor);
-        _batch!.Begin(_camera.GetProjectionMatrix(mirrorY: world == WorldId.Mirror), transform);
-        _levelRenderer.RenderWorld(_batch, _tileset!, _items!, _tileMap!, _level!, world);
-
-        GridCoord spawn = world == WorldId.Real ? _tileMap!.RealSpawn : _tileMap!.MirrorSpawn;
-        Box2 spawnBox = _tileMap.GetLocalTileBounds(world, spawn.Col, spawn.Row);
-        int charRow = world == WorldId.Real ? 0 : 1;
-        _batch.Draw(_characters!, spawnBox, _characters!.GetGridRegion(0, charRow), Color4.White);
+        _batch!.Begin(_camera.GetProjectionMatrix(mirrorY: player.World == WorldId.Mirror), transform);
+        _levelRenderer.RenderWorld(_batch, _tileset!, _items!, _tileMap!, _level!, player.World);
+        _characterRenderer.Draw(_batch, _characters!, player);
         _batch.End();
     }
 
