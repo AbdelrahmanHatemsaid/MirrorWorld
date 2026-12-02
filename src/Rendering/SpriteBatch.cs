@@ -53,11 +53,7 @@ public sealed class SpriteBatch : IDisposable
             throw new InvalidOperationException("SpriteBatch.Draw called before Begin.");
         }
 
-        if (_activeTexture != null && _activeTexture.Handle != texture.Handle)
-        {
-            Flush();
-        }
-        else if (_quadCount >= MaxQuads)
+        if ((_activeTexture != null && _activeTexture.Handle != texture.Handle) || _quadCount >= MaxQuads)
         {
             Flush();
         }
@@ -83,12 +79,7 @@ public sealed class SpriteBatch : IDisposable
         _activeTexture = null;
     }
 
-    public static void WriteQuadVertices(
-        Span<float> buffer,
-        int quadIndex,
-        Box2 dest,
-        SpriteRegion uv,
-        Color4 color)
+    public static void WriteQuadVertices(Span<float> buffer, int quadIndex, Box2 dest, SpriteRegion uv, Color4 color)
     {
         int offset = quadIndex * VerticesPerQuad * FloatsPerVertex;
         WriteVertex(buffer, offset + 0 * FloatsPerVertex, dest.Min.X, dest.Min.Y, uv.U0, uv.VBottom, color);
@@ -146,12 +137,10 @@ public sealed class SpriteBatch : IDisposable
         GL.BufferSubData(BufferTarget.ArrayBuffer, IntPtr.Zero, floatCount * sizeof(float), _vertices);
         GL.DrawElements(PrimitiveType.Triangles, _quadCount * IndicesPerQuad, DrawElementsType.UnsignedInt, 0);
         GL.BindVertexArray(0);
-
         _quadCount = 0;
     }
 
-    private static void WriteVertex(
-        Span<float> buffer, int offset, float x, float y, float u, float v, Color4 color)
+    private static void WriteVertex(Span<float> buffer, int offset, float x, float y, float u, float v, Color4 color)
     {
         buffer[offset + 0] = x;
         buffer[offset + 1] = y;
@@ -170,21 +159,12 @@ public sealed class SpriteBatch : IDisposable
         int ebo = GL.GenBuffer();
 
         GL.BindVertexArray(vao);
-
         GL.BindBuffer(BufferTarget.ArrayBuffer, vbo);
-        GL.BufferData(
-            BufferTarget.ArrayBuffer,
-            MaxQuads * VerticesPerQuad * FloatsPerVertex * sizeof(float),
-            IntPtr.Zero,
-            BufferUsageHint.DynamicDraw);
+        GL.BufferData(BufferTarget.ArrayBuffer, MaxQuads * VerticesPerQuad * FloatsPerVertex * sizeof(float), IntPtr.Zero, BufferUsageHint.DynamicDraw);
 
         uint[] indices = BuildQuadIndices(MaxQuads);
         GL.BindBuffer(BufferTarget.ElementArrayBuffer, ebo);
-        GL.BufferData(
-            BufferTarget.ElementArrayBuffer,
-            indices.Length * sizeof(uint),
-            indices,
-            BufferUsageHint.StaticDraw);
+        GL.BufferData(BufferTarget.ElementArrayBuffer, indices.Length * sizeof(uint), indices, BufferUsageHint.StaticDraw);
 
         int stride = FloatsPerVertex * sizeof(float);
         GL.EnableVertexAttribArray(0);
