@@ -13,6 +13,8 @@ public sealed class GameContext
     }
 
     public GameEventBus EventBus { get; }
+    public IInputProvider? InputProvider { get; set; }
+    public InputCommand CurrentInput { get; set; } = InputCommand.None;
     public int ViewportWidth { get; private set; }
     public int ViewportHeight { get; private set; }
     public int CurrentLevelIndex { get; set; } = 1;

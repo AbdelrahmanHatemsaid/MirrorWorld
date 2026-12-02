@@ -51,6 +51,7 @@ public sealed class GameWindow : OpenTkWindow
 
         float dt = MathF.Min((float)args.Time, GameConstants.MaxDeltaTime);
         _context.ElapsedTime += dt;
+        _context.CurrentInput = _context.InputProvider?.Poll() ?? InputCommand.None;
 
         foreach (var system in _context.Systems)
         {
