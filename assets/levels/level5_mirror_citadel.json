@@ -66,9 +66,9 @@
     { "world": "Real", "col": 40, "row": 10, "direction": "Up" }
   ],
   "enemies": [
-    { "world": "Real", "col": 19, "row": 9, "patrolRangeTiles": 1.2, "fireInterval": 2.0, "projectileSpeed": 185 },
-    { "world": "Mirror", "col": 25, "row": 1, "patrolRangeTiles": 0.8, "fireInterval": 2.2, "projectileSpeed": 180 },
-    { "world": "Real", "col": 35, "row": 9, "patrolRangeTiles": 1.0, "fireInterval": 2.1, "projectileSpeed": 195 }
+    { "world": "Real", "col": 19, "row": 9, "patrolRangeTiles": 1.2, "fireInterval": 2.0, "projectileSpeed": 120 },
+    { "world": "Mirror", "col": 25, "row": 1, "patrolRangeTiles": 0.8, "fireInterval": 2.2, "projectileSpeed": 115 },
+    { "world": "Real", "col": 35, "row": 9, "patrolRangeTiles": 1.0, "fireInterval": 2.1, "projectileSpeed": 125 }
   ],
   "key": { "id": "key_5", "world": "Mirror", "col": 23, "row": 3 },
   "door": { "id": "door_5", "world": "Real", "col": 41, "row": 5 }

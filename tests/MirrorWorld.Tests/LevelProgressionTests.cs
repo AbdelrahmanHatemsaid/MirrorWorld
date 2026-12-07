@@ -178,14 +178,15 @@ public class LevelProgressionTests
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 18);
             Assert.False(context.LevelFinished, lossReason);
 
-            // Pause briefly on col 14 to let the first Mirror sentinel bolt fly past, then jump across Real col 15 gap onto col 16..17
+            // Jump across Real col 15 gap onto col 16..17, then clear Mirror sentinel bolt while hopping onto col 22
             WalkToX(pair, hazards, enemies, win, context, 464f);
-            WaitFrames(pair, hazards, enemies, win, context, frames: 28);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 20);
             Assert.False(context.LevelFinished, lossReason);
 
-            // Jump from col 16 (x~538) straight over first sentinel at Real (19, 9) and Mirror spikes (19..21,0) onto col 22 (x~704)
-            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 46);
+            // Pause briefly on col 17 so the slower Mirror bolt misses below, then vault over Real sentinel onto col 22
+            WalkToX(pair, hazards, enemies, win, context, 560f);
+            WaitFrames(pair, hazards, enemies, win, context, frames: 25);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 42);
             WalkToX(pair, hazards, enemies, win, context, 726f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
             Assert.False(context.LevelFinished, lossReason);
