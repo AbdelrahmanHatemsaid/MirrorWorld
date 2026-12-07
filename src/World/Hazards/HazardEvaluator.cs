@@ -44,7 +44,7 @@ public sealed class HazardEvaluator
             context.LevelWon = false;
             context.EventBus.Publish(new LevelOutcomeEvent(
                 Won: false,
-                Reason: $"Touched {hazard.GetType().Name} in {hazard.World} world."));
+                Reason: $"Touched spikes in the {hazard.World} World"));
             return true;
         }
 
