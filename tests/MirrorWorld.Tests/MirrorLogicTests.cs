@@ -92,4 +92,39 @@ public class MirrorLogicTests
         Assert.Equal(Vector2.Zero, pair.Real.Velocity);
         Assert.Equal(Vector2.Zero, pair.Mirror.Velocity);
     }
+
+    [Fact]
+    public void MirrorSyncService_Step_KeepsCharactersHorizontallySyncedWhenOneHitsSolidWall()
+    {
+        const string json = """
+        {
+          "id": 98, "name": "WallSync", "tileSize": 32, "columns": 8, "rows": 4,
+          "realSpawn": { "col": 2, "row": 2 },
+          "mirrorSpawn": { "col": 2, "row": 1 },
+          "realLayer": [
+            [2, 2, 2, 2, 2, 2, 2, 2],
+            [2, 0, 0, 0, 0, 0, 0, 2],
+            [2, 0, 0, 0, 0, 2, 0, 2],
+            [2, 1, 1, 1, 1, 1, 1, 2]
+          ],
+          "mirrorLayer": [
+            [2, 1, 1, 1, 1, 1, 1, 2],
+            [2, 0, 0, 0, 0, 0, 0, 2],
+            [2, 0, 0, 0, 0, 0, 0, 2],
+            [2, 2, 2, 2, 2, 2, 2, 2]
+          ]
+        }
+        """;
+        var pair = WorldPair.FromLevel(LevelLoader.LoadFromJson(json));
+        var sync = new MirrorSyncService();
+
+        var moveRight = new InputCommand(1f, Jump: false, Restart: false);
+        for (int i = 0; i < 40; i++)
+        {
+            sync.Step(pair, moveRight, 0.02f);
+        }
+
+        Assert.Equal(pair.Real.Position.X, pair.Mirror.Position.X, 3);
+        Assert.Equal(160f, pair.Real.Bounds.Max.X, 2);
+    }
 }

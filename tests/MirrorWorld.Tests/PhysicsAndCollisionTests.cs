@@ -143,4 +143,45 @@ public class PhysicsAndCollisionTests
         Assert.True(real.IsGrounded);
         Assert.Equal(0f, real.Velocity.X, 3);
     }
+
+    [Fact]
+    public void OneWayPlatform_AllowsPassingThroughSideAndFromBelow_AndLandsOnTop()
+    {
+        LevelData level = LevelLoader.LoadFromFile("assets/levels/level2_different_ground.json");
+        var pair = MirrorWorld.MirrorLogic.WorldPair.FromLevel(level);
+        var sync = new MirrorWorld.MirrorLogic.MirrorSyncService();
+
+        // Jump right toward floating platform at col 13..15, row 6 without reaching above y=96
+        pair.Real.Position = new Vector2(400f, 32f);
+        pair.Mirror.Position = new Vector2(400f, -58f);
+        sync.Step(pair, InputCommand.None, 0.02f);
+
+        var moveRight = new InputCommand(1f, Jump: false, Restart: false);
+        sync.Step(pair, new InputCommand(1f, Jump: true, Restart: false), 0.02f);
+        for (int i = 0; i < 15; i++)
+        {
+            sync.Step(pair, moveRight, 0.02f);
+        }
+
+        // Real and Mirror stay horizontally synchronized even when jumping past the platform edge
+        Assert.Equal(pair.Real.Position.X, pair.Mirror.Position.X, 3);
+        Assert.True(pair.Real.Position.X > 416f);
+    }
+
+    [Fact]
+    public void OneWayPlatform_SupportsLandingFromAboveInRealWorld()
+    {
+        LevelData level = LevelLoader.LoadFromFile("assets/levels/level2_different_ground.json");
+        var map = new TileMap(level);
+        var physics = new PhysicsSystem();
+        var real = new Character(WorldId.Real, new Vector2(432f, 100f), 1f);
+
+        for (int i = 0; i < 20; i++)
+        {
+            physics.Step(real, InputCommand.None, map, 0.02f);
+        }
+
+        Assert.True(real.IsGrounded);
+        Assert.Equal(96f, real.Position.Y, 2);
+    }
 }

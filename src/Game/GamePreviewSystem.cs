@@ -9,10 +9,13 @@ namespace MirrorWorld.Game;
 
 public sealed class GamePreviewSystem : IGameSystem, IDisposable
 {
+    private const string DefaultLevelPath = "assets/levels/level2_different_ground.json";
+
     private readonly Camera2D _camera = new();
     private readonly LevelRenderer _levelRenderer = new();
     private readonly CharacterRenderer _characterRenderer = new();
     private readonly MirrorSyncService _syncService = new();
+    private readonly HazardEvaluator _hazardEvaluator = new();
 
     private ShaderProgram? _shader;
     private SpriteBatch? _batch;
@@ -21,6 +24,7 @@ public sealed class GamePreviewSystem : IGameSystem, IDisposable
     private Texture2D? _items;
     private LevelData? _level;
     private WorldPair? _worldPair;
+    private IReadOnlyList<IHazard> _hazards = Array.Empty<IHazard>();
     private bool _disposed;
 
     public void Init(GameContext c)
@@ -30,8 +34,9 @@ public sealed class GamePreviewSystem : IGameSystem, IDisposable
         _tileset = Texture2D.FromFile("assets/sprites/tileset.png");
         _characters = Texture2D.FromFile("assets/sprites/characters.png");
         _items = Texture2D.FromFile("assets/sprites/items.png");
-        _level = LevelLoader.LoadFromFile("assets/levels/level1_first_reflection.json");
+        _level = LevelLoader.LoadFromFile(DefaultLevelPath);
         _worldPair = WorldPair.FromLevel(_level);
+        _hazards = HazardEvaluator.BuildFromLevel(_level, _worldPair.Map);
     }
 
     public void Update(float dt, GameContext c)
@@ -41,7 +46,20 @@ public sealed class GamePreviewSystem : IGameSystem, IDisposable
             return;
         }
 
+        if (c.CurrentInput.Restart)
+        {
+            _worldPair.ResetToSpawns();
+            c.ResetLevelFlags();
+            return;
+        }
+
+        if (c.LevelFinished)
+        {
+            return;
+        }
+
         _syncService.Step(_worldPair, c.CurrentInput, dt);
+        _hazardEvaluator.Evaluate(_hazards, _worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c);
     }
 
     public void Render(GameContext c)
