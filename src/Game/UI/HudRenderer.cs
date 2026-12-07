@@ -31,7 +31,7 @@ public sealed class HudRenderer
         var barBg = new Color4(0.04f, 0.05f, 0.10f, 0.80f);
         var whiteTile = tileset.GetGridRegion(0, 3);
 
-        batch.Begin(camera.GetStackedProjectionMatrix());
+        batch.Begin(camera.GetUiProjectionMatrix());
         batch.Draw(tileset, barRect, whiteTile, barBg);
 
         string status = FormatStatusText(context.CurrentLevelIndex, context.KeyCollected);

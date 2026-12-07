@@ -62,7 +62,7 @@ public sealed class OutcomeScreen : IGameScreen, IDisposable
             ? new Color4(0.45f, 0.96f, 0.80f, 1.0f)
             : new Color4(1.00f, 0.42f, 0.52f, 1.0f);
 
-        _resources.Batch.Begin(_resources.Camera.GetStackedProjectionMatrix());
+        _resources.Batch.Begin(_resources.Camera.GetUiProjectionMatrix());
         _resources.Batch.Draw(_resources.Tileset, panel, _resources.Tileset.GetGridRegion(0, 3), new Color4(0.05f, 0.06f, 0.13f, 0.90f));
         _resources.Font.DrawCentered(_resources.Batch, headline, halfW, 34f, 1.8f, titleColor);
         _resources.Font.DrawCentered(_resources.Batch, _reason, halfW, -8f, 0.95f, new Color4(0.84f, 0.88f, 0.98f, 1.0f));

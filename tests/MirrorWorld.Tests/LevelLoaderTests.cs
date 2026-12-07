@@ -7,31 +7,43 @@ namespace MirrorWorld.Tests;
 public class LevelLoaderTests
 {
     [Theory]
-    [InlineData("assets/levels/level1_first_reflection.json", 1, "First Reflection", WorldId.Real, WorldId.Real, 0)]
-    [InlineData("assets/levels/level2_different_ground.json", 2, "Different Ground", WorldId.Real, WorldId.Real, 6)]
-    [InlineData("assets/levels/level3_key_below.json", 3, "Key Below", WorldId.Mirror, WorldId.Real, 3)]
-    [InlineData("assets/levels/level4_crossroads.json", 4, "Crossroads", WorldId.Mirror, WorldId.Real, 9)]
-    public void LoadFromFile_LoadsAllFourLevelsWithValidSpawnsAndObjects(
+    [InlineData("assets/levels/level1_first_reflection.json", 1, "First Reflection", 24, 9, WorldId.Real, WorldId.Real, 0, 0)]
+    [InlineData("assets/levels/level2_different_ground.json", 2, "Different Ground", 24, 9, WorldId.Real, WorldId.Real, 6, 0)]
+    [InlineData("assets/levels/level3_key_below.json", 3, "Key Below", 24, 9, WorldId.Mirror, WorldId.Real, 3, 0)]
+    [InlineData("assets/levels/level4_crossroads.json", 4, "Crossroads", 24, 9, WorldId.Mirror, WorldId.Real, 14, 0)]
+    [InlineData("assets/levels/level5_mirror_citadel.json", 5, "Mirror Citadel", 44, 11, WorldId.Mirror, WorldId.Real, 30, 3)]
+    public void LoadFromFile_LoadsAllLevelsWithValidSpawnsAndObjects(
         string path,
         int expectedId,
         string expectedName,
+        int expectedColumns,
+        int expectedRows,
         WorldId expectedKeyWorld,
         WorldId expectedDoorWorld,
-        int expectedSpikes)
+        int expectedSpikes,
+        int expectedEnemies)
     {
         LevelData level = LevelLoader.LoadFromFile(path);
         var map = new TileMap(level);
 
         Assert.Equal(expectedId, level.Id);
         Assert.Equal(expectedName, level.Name);
-        Assert.Equal(24, map.Columns);
-        Assert.Equal(9, map.Rows);
+        Assert.Equal(expectedColumns, map.Columns);
+        Assert.Equal(expectedRows, map.Rows);
         Assert.Equal(32, map.TileSize);
         Assert.Equal(expectedKeyWorld, level.Key.World);
         Assert.Equal(expectedDoorWorld, level.Door.World);
         Assert.Equal(expectedSpikes, level.Spikes.Length);
+        Assert.Equal(expectedEnemies, level.Enemies.Length);
         Assert.False(map.IsSolid(WorldId.Real, map.RealSpawn.Col, map.RealSpawn.Row));
         Assert.False(map.IsSolid(WorldId.Mirror, map.MirrorSpawn.Col, map.MirrorSpawn.Row));
+    }
+
+    [Fact]
+    public void LoadFromFile_Level5ConfiguresZoomedOutCamera()
+    {
+        LevelData level = LevelLoader.LoadFromFile("assets/levels/level5_mirror_citadel.json");
+        Assert.True(level.CameraZoom < 1f && level.CameraZoom >= 0.5f);
     }
 
     [Fact]
