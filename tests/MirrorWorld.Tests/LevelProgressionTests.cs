@@ -221,6 +221,225 @@ public class LevelProgressionTests
         }
     }
 
+    [Fact]
+    public void Level6_ShatteredSpan_IsSolvableThroughCheckpointAndRespawn()
+    {
+        LevelData level = LevelLoader.LoadFromFile("assets/levels/level6_shattered_span.json");
+        var (pair, hazards, enemies, win, context) = StartLevel("assets/levels/level6_shattered_span.json");
+        CheckpointSystem checkpoints = CheckpointSystem.FromLevel(level, pair.Map);
+        string lossReason = "";
+        context.EventBus.Subscribe<LevelOutcomeEvent>(e => lossReason = $"{e.Reason} (Real={pair.Real.Position}, Mirror={pair.Mirror.Position})");
+
+        using (win)
+        {
+            Assert.Equal(5, enemies.Enemies.Count);
+            Assert.Single(checkpoints.Checkpoints);
+
+            // Half 1: cols 2 -> 29 (cp_6)
+            WalkToX(pair, hazards, enemies, win, context, 95f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 26);
+            WalkToX(pair, hazards, enemies, win, context, 208f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
+            WalkToX(pair, hazards, enemies, win, context, 304f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
+            WalkToX(pair, hazards, enemies, win, context, 390f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            WaitFrames(pair, hazards, enemies, win, context, frames: 28);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 18);
+            WalkToX(pair, hazards, enemies, win, context, 464f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 20);
+            Assert.False(context.LevelFinished, lossReason);
+
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 42);
+            WalkToX(pair, hazards, enemies, win, context, 718f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            WaitFrames(pair, hazards, enemies, win, context, frames: 28);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 16);
+            WalkToX(pair, hazards, enemies, win, context, 774f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 38);
+            WalkToX(pair, hazards, enemies, win, context, 940f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+            Assert.True(checkpoints.Evaluate(pair.Real.Bounds, pair.Mirror.Bounds, context));
+            Assert.True(checkpoints.HasActiveCheckpoint);
+
+            // Simulate checkpoint respawn from cp_6
+            Checkpoint cp = checkpoints.ActiveCheckpoint!;
+            pair.RespawnAt(new GridCoord(cp.Col, cp.RealRow), new GridCoord(cp.Col, cp.MirrorRow));
+            enemies.Reset();
+            win.RestoreState(checkpoints.KeyCollectedAtCheckpoint, context);
+            StepOnce(pair, hazards, enemies, win, context, InputCommand.None);
+
+            // Half 2: cols 29 -> 44 (key_6) -> 57 (door_6)
+            WalkToX(pair, hazards, enemies, win, context, 960f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 24);
+            WalkToX(pair, hazards, enemies, win, context, 1042f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 26);
+            WalkToX(pair, hazards, enemies, win, context, 1152f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 24);
+            WalkToX(pair, hazards, enemies, win, context, 1280f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 18);
+            WalkToX(pair, hazards, enemies, win, context, 1344f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 24);
+            WalkToX(pair, hazards, enemies, win, context, 1440f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+            Assert.True(win.Key.IsCollected);
+
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 42);
+            WalkToX(pair, hazards, enemies, win, context, 1600f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 20);
+            WalkToX(pair, hazards, enemies, win, context, 1696f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 24);
+            WalkToX(pair, hazards, enemies, win, context, 1832f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+
+            Assert.True(context.LevelFinished, $"Expected win at door_6; last loss={lossReason}; Real={pair.Real.Position}, Mirror={pair.Mirror.Position}");
+            Assert.True(context.LevelWon, lossReason);
+        }
+    }
+
+    [Fact]
+    public void Level7_AbyssConverge_IsSolvableThroughCheckpointAndRespawn()
+    {
+        LevelData level = LevelLoader.LoadFromFile("assets/levels/level7_abyss_converge.json");
+        var (pair, hazards, enemies, win, context) = StartLevel("assets/levels/level7_abyss_converge.json");
+        CheckpointSystem checkpoints = CheckpointSystem.FromLevel(level, pair.Map);
+        string lossReason = "";
+        context.EventBus.Subscribe<LevelOutcomeEvent>(e => lossReason = $"{e.Reason} (Real={pair.Real.Position}, Mirror={pair.Mirror.Position})");
+
+        using (win)
+        {
+            Assert.Equal(7, enemies.Enemies.Count);
+            Assert.Single(checkpoints.Checkpoints);
+
+            // Half 1: cols 2 -> 38 (cp_7)
+            WalkToX(pair, hazards, enemies, win, context, 95f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 26);
+            WalkToX(pair, hazards, enemies, win, context, 208f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
+            WalkToX(pair, hazards, enemies, win, context, 336f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
+            WalkToX(pair, hazards, enemies, win, context, 416f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            WaitFrames(pair, hazards, enemies, win, context, frames: 28);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 18);
+            WalkToX(pair, hazards, enemies, win, context, 496f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 20);
+            WalkToX(pair, hazards, enemies, win, context, 576f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 38);
+            WalkToX(pair, hazards, enemies, win, context, 728f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 38);
+            WalkToX(pair, hazards, enemies, win, context, 888f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            // Jump from cols 27..28 onto Real row 10 / Mirror row 2 cols 30..31 (x=960..1024)
+            WaitFrames(pair, hazards, enemies, win, context, frames: 28);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 26);
+            WalkToX(pair, hazards, enemies, win, context, 976f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
+            WalkToX(pair, hazards, enemies, win, context, 992f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
+            WalkToX(pair, hazards, enemies, win, context, 1088f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            WaitFrames(pair, hazards, enemies, win, context, frames: 52);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 27);
+            WalkToX(pair, hazards, enemies, win, context, 1222f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+            Assert.True(
+                checkpoints.Evaluate(pair.Real.Bounds, pair.Mirror.Bounds, context),
+                $"Expected cp_7 at col 38 (x=1216..1248); Real={pair.Real.Position}, Mirror={pair.Mirror.Position}");
+            Assert.True(checkpoints.HasActiveCheckpoint);
+
+            // Simulate checkpoint respawn from cp_7
+            Checkpoint cp = checkpoints.ActiveCheckpoint!;
+            pair.RespawnAt(new GridCoord(cp.Col, cp.RealRow), new GridCoord(cp.Col, cp.MirrorRow));
+            enemies.Reset();
+            win.RestoreState(checkpoints.KeyCollectedAtCheckpoint, context);
+            StepOnce(pair, hazards, enemies, win, context, InputCommand.None);
+
+            // Half 2: cols 38 -> 54 (key_7) -> 72 (door_7)
+            WalkToX(pair, hazards, enemies, win, context, 1248f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 24);
+            WalkToX(pair, hazards, enemies, win, context, 1344f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 20);
+            WalkToX(pair, hazards, enemies, win, context, 1440f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 24);
+            WalkToX(pair, hazards, enemies, win, context, 1524f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
+            WalkToX(pair, hazards, enemies, win, context, 1616f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            // Jump from cols 49..50 onto Real cols 53..55 / Mirror cols 52..53 before key_7 gap at col 54
+            WaitFrames(pair, hazards, enemies, win, context, frames: 26);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 30);
+            WalkToX(pair, hazards, enemies, win, context, 1712f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            WaitFrames(pair, hazards, enemies, win, context, frames: 26);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
+            WalkToX(pair, hazards, enemies, win, context, 1824f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+            Assert.True(win.Key.IsCollected);
+
+            WaitFrames(pair, hazards, enemies, win, context, frames: 26);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 26);
+            WalkToX(pair, hazards, enemies, win, context, 1952f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
+            WalkToX(pair, hazards, enemies, win, context, 2048f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            Assert.False(context.LevelFinished, lossReason);
+
+            WaitFrames(pair, hazards, enemies, win, context, frames: 65);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
+            WalkToX(pair, hazards, enemies, win, context, 2144f);
+            StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 24);
+            WalkToX(pair, hazards, enemies, win, context, 2320f);
+
+            Assert.True(context.LevelFinished, $"Expected win at door_7; last loss={lossReason}; Real={pair.Real.Position}, Mirror={pair.Mirror.Position}");
+            Assert.True(context.LevelWon, lossReason);
+        }
+    }
+
     private static (WorldPair pair, IReadOnlyList<IHazard> hazards, EnemySystem enemies, WinCondition win, GameContext context)
         StartLevel(string path)
     {

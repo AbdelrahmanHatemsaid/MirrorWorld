@@ -25,6 +25,9 @@ All sprite sheets use crisp `GL_NEAREST` pixel-art with 32-bit RGBA transparency
 - **Row 0:** `(0,0)` Key frame 0 · `(1,0)` Key frame 1 · `(2,0)` Door (locked) · `(3,0)` Door (unlocked)
 - **Row 1:** `(0,1)` Real spawn beacon · `(1,1)` Mirror spawn beacon · `(2,1)` Pushable crate · `(3,1)` Mini HUD key icon
 
+### `checkpoints.png` (`64 × 32` — 2 cols × 1 row of `32 × 32` sprites)
+- `(0,0)` Inactive checkpoint banner · `(1,0)` Active glowing checkpoint banner
+
 ### `enemies.png` (`128 × 64` — 4 cols × 2 rows of `32 × 32` sprites)
 - **Row 0:** `(0,0)` Real sentinel idle · `(1,0)` Real sentinel firing · `(2,0)` Mirror sentinel idle · `(3,0)` Mirror sentinel firing
 - **Row 1:** `(0,1)` Real energy bolt · `(1,1)` Mirror energy bolt · `(2,1)` Muzzle spark · `(3,1)` Target reticle

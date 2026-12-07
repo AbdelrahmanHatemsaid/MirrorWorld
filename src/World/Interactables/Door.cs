@@ -59,6 +59,8 @@ public sealed class Door : IInteractable, IDisposable
             Reason: "Portal reached!"));
     }
 
+    public void SetUnlocked(bool unlocked) => IsUnlocked = unlocked;
+
     public void Reset() => IsUnlocked = false;
 
     public void Dispose()

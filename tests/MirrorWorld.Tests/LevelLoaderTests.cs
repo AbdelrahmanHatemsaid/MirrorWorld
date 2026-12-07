@@ -12,6 +12,8 @@ public class LevelLoaderTests
     [InlineData("assets/levels/level3_key_below.json", 3, "Key Below", 24, 9, WorldId.Mirror, WorldId.Real, 3, 0)]
     [InlineData("assets/levels/level4_crossroads.json", 4, "Crossroads", 24, 9, WorldId.Mirror, WorldId.Real, 14, 0)]
     [InlineData("assets/levels/level5_mirror_citadel.json", 5, "Mirror Citadel", 44, 11, WorldId.Mirror, WorldId.Real, 30, 3)]
+    [InlineData("assets/levels/level6_shattered_span.json", 6, "Shattered Span", 60, 13, WorldId.Real, WorldId.Mirror, 39, 5)]
+    [InlineData("assets/levels/level7_abyss_converge.json", 7, "Abyss Converge", 76, 15, WorldId.Mirror, WorldId.Real, 65, 7)]
     public void LoadFromFile_LoadsAllLevelsWithValidSpawnsAndObjects(
         string path,
         int expectedId,
@@ -44,6 +46,22 @@ public class LevelLoaderTests
     {
         LevelData level = LevelLoader.LoadFromFile("assets/levels/level5_mirror_citadel.json");
         Assert.True(level.CameraZoom < 1f && level.CameraZoom >= 0.5f);
+    }
+
+    [Fact]
+    public void LoadFromFile_Levels6And7_ConfigureProgressivelyZoomedOutCamerasAndMidCheckpoints()
+    {
+        LevelData level5 = LevelLoader.LoadFromFile("assets/levels/level5_mirror_citadel.json");
+        LevelData level6 = LevelLoader.LoadFromFile("assets/levels/level6_shattered_span.json");
+        LevelData level7 = LevelLoader.LoadFromFile("assets/levels/level7_abyss_converge.json");
+
+        Assert.True(level7.CameraZoom < level6.CameraZoom && level6.CameraZoom < level5.CameraZoom);
+        Assert.True(level7.Columns > level6.Columns && level6.Columns > level5.Columns);
+
+        Assert.Single(level6.Checkpoints);
+        Assert.InRange(level6.Checkpoints[0].Col, 20, 40);
+        Assert.Single(level7.Checkpoints);
+        Assert.InRange(level7.Checkpoints[0].Col, 28, 48);
     }
 
     [Fact]

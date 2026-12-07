@@ -14,6 +14,7 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
     private readonly WorldPair _worldPair;
     private readonly IReadOnlyList<IHazard> _hazards;
     private readonly EnemySystem _enemySystem;
+    private readonly CheckpointSystem _checkpointSystem;
     private readonly WinCondition _winCondition;
     private readonly MirrorSyncService _syncService = new();
     private readonly HazardEvaluator _hazardEvaluator = new();
@@ -35,9 +36,32 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
         _worldPair = WorldPair.FromLevel(_level);
         _hazards = HazardEvaluator.BuildFromLevel(_level, _worldPair.Map);
         _enemySystem = EnemySystem.FromLevel(_level, _worldPair.Map);
+        _checkpointSystem = CheckpointSystem.FromLevel(_level, _worldPair.Map);
         _winCondition = WinCondition.FromLevel(_level, _worldPair.Map, _eventBus);
 
         _resources.Camera.Zoom = _level.CameraZoom > 0f ? _level.CameraZoom : 1f;
+        UpdateCamera();
+    }
+
+    public bool HasActiveCheckpoint => _checkpointSystem.HasActiveCheckpoint;
+
+    public void RespawnAtCheckpoint(GameContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        Checkpoint? active = _checkpointSystem.ActiveCheckpoint;
+        if (active == null)
+        {
+            _worldPair.ResetToSpawns();
+            _winCondition.Reset(context);
+        }
+        else
+        {
+            _worldPair.RespawnAt(new GridCoord(active.Col, active.RealRow), new GridCoord(active.Col, active.MirrorRow));
+            _winCondition.RestoreState(_checkpointSystem.KeyCollectedAtCheckpoint, context);
+        }
+
+        _enemySystem.Reset();
+        _outcomeReason = string.Empty;
         UpdateCamera();
     }
 
@@ -45,9 +69,11 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
     {
         if (c.CurrentInput.Restart)
         {
+            _checkpointSystem.Reset();
             _worldPair.ResetToSpawns();
             _enemySystem.Reset();
             _winCondition.Reset(c);
+            _outcomeReason = string.Empty;
             UpdateCamera();
             return this;
         }
@@ -59,6 +85,7 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
         var allHazards = _hazards.Concat(_enemySystem.GetActiveHazards());
         if (!_hazardEvaluator.Evaluate(allHazards, _worldPair.Map, _worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c))
         {
+            _checkpointSystem.Evaluate(_worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c);
             _winCondition.Evaluate(_worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c);
         }
 
@@ -82,7 +109,7 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
         RenderMirrorLine();
         _resources.Hud.Render(
             _resources.Batch, _resources.Font, _resources.Tileset,
-            _resources.Items, _resources.Camera, c, _level.Name);
+            _resources.Items, _resources.Camera, c, _level.Name, _checkpointSystem.HasActiveCheckpoint);
         ViewportLayout.RestoreWindowViewport(c.ViewportWidth, c.ViewportHeight);
     }
 
@@ -113,6 +140,9 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
             _resources.Batch, _resources.Tileset, _resources.Items,
             _worldPair.Map, _level, player.World,
             _winCondition.Key.IsCollected, _winCondition.Door.IsUnlocked, elapsedTime);
+        _resources.CheckpointRenderer.DrawWorld(
+            _resources.Batch, _resources.Checkpoints, _resources.Tileset,
+            _worldPair.Map, _checkpointSystem, player.World, elapsedTime);
         _resources.EnemyRenderer.DrawWorld(_resources.Batch, _resources.Enemies, _enemySystem, player.World);
         _resources.CharacterRenderer.Draw(_resources.Batch, _resources.Characters, player);
         _resources.Batch.End();

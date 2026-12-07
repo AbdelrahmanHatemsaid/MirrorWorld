@@ -52,6 +52,15 @@ public sealed class WinCondition : IDisposable
         }
     }
 
+    public void RestoreState(bool keyCollected, GameContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        context.ResetLevelFlags();
+        Key.RestoreState(keyCollected);
+        Door.SetUnlocked(keyCollected);
+        context.KeyCollected = keyCollected;
+    }
+
     public void Reset(GameContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

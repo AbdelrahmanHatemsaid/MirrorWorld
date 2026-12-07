@@ -12,7 +12,9 @@ public sealed class GameResources : IDisposable
         "assets/levels/level2_different_ground.json",
         "assets/levels/level3_key_below.json",
         "assets/levels/level4_crossroads.json",
-        "assets/levels/level5_mirror_citadel.json"
+        "assets/levels/level5_mirror_citadel.json",
+        "assets/levels/level6_shattered_span.json",
+        "assets/levels/level7_abyss_converge.json"
     };
 
     private bool _disposed;
@@ -28,6 +30,7 @@ public sealed class GameResources : IDisposable
         Tileset = Texture2D.FromFile("assets/sprites/tileset.png");
         Characters = Texture2D.FromFile("assets/sprites/characters.png");
         Items = Texture2D.FromFile("assets/sprites/items.png");
+        Checkpoints = Texture2D.FromFile("assets/sprites/checkpoints.png");
         Enemies = Texture2D.FromFile("assets/sprites/enemies.png");
         FontTexture = Texture2D.FromFile("assets/sprites/font.png");
 
@@ -37,6 +40,7 @@ public sealed class GameResources : IDisposable
         LevelRenderer = new LevelRenderer();
         CharacterRenderer = new CharacterRenderer();
         EnemyRenderer = new EnemyRenderer();
+        CheckpointRenderer = new CheckpointRenderer();
     }
 
     public ShaderProgram Shader { get; }
@@ -45,6 +49,7 @@ public sealed class GameResources : IDisposable
     public Texture2D Tileset { get; }
     public Texture2D Characters { get; }
     public Texture2D Items { get; }
+    public Texture2D Checkpoints { get; }
     public Texture2D Enemies { get; }
     public Texture2D FontTexture { get; }
     public BitmapFont Font { get; }
@@ -53,6 +58,7 @@ public sealed class GameResources : IDisposable
     public LevelRenderer LevelRenderer { get; }
     public CharacterRenderer CharacterRenderer { get; }
     public EnemyRenderer EnemyRenderer { get; }
+    public CheckpointRenderer CheckpointRenderer { get; }
 
     public static string GetLevelPath(int levelIndex)
     {
@@ -71,6 +77,7 @@ public sealed class GameResources : IDisposable
         Batch.Dispose();
         FontTexture.Dispose();
         Enemies.Dispose();
+        Checkpoints.Dispose();
         Items.Dispose();
         Characters.Dispose();
         Tileset.Dispose();

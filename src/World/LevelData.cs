@@ -16,6 +16,7 @@ public sealed class LevelData
     public int[][] MirrorLayer { get; init; } = Array.Empty<int[]>();
     public SpikeData[] Spikes { get; init; } = Array.Empty<SpikeData>();
     public EnemyData[] Enemies { get; init; } = Array.Empty<EnemyData>();
+    public CheckpointData[] Checkpoints { get; init; } = Array.Empty<CheckpointData>();
     public InteractableData Key { get; init; } = new(string.Empty, WorldId.Real, 0, 0);
     public InteractableData Door { get; init; } = new(string.Empty, WorldId.Real, 0, 0);
 }
@@ -23,6 +24,8 @@ public sealed class LevelData
 public readonly record struct GridCoord(int Col, int Row);
 
 public readonly record struct SpikeData(WorldId World, int Col, int Row, string Direction);
+
+public readonly record struct CheckpointData(string Id, int Col, int RealRow, int MirrorRow);
 
 public readonly record struct EnemyData(
     WorldId World,

@@ -23,7 +23,8 @@ public sealed class HudRenderer
         Texture2D items,
         Camera2D camera,
         GameContext context,
-        string levelName)
+        string levelName,
+        bool checkpointActive = false)
     {
         float topY = GameConstants.WorldHeight;
         float barBottom = topY - BarHeight;
@@ -43,6 +44,12 @@ public sealed class HudRenderer
             : new Color4(0.45f, 0.50f, 0.65f, 0.65f);
         batch.Draw(items, new Vector2(PaddingX, barBottom + 3f), new Vector2(20f, 20f), items.GetGridRegion(3, 1), keyIconColor);
         font.DrawText(batch, fullLabel, new Vector2(PaddingX + 24f, textY), TextScale, Color4.White);
+
+        if (checkpointActive)
+        {
+            float cpX = PaddingX + 24f + BitmapFont.MeasureWidth(fullLabel, TextScale) + 14f;
+            font.DrawText(batch, "[CP]", new Vector2(cpX, textY), TextScale, new Color4(0.32f, 0.94f, 0.78f, 1.0f));
+        }
 
         const string restartHint = "[R] Restart";
         float hintWidth = BitmapFont.MeasureWidth(restartHint, TextScale);

@@ -10,6 +10,7 @@ public sealed class OutcomeScreen : IGameScreen, IDisposable
     private readonly PlayingScreen _backgroundScreen;
     private readonly bool _won;
     private readonly string _reason;
+    private bool _resumedBackground;
     private bool _disposed;
 
     public OutcomeScreen(GameResources resources, PlayingScreen backgroundScreen, bool won, string reason)
@@ -42,6 +43,13 @@ public sealed class OutcomeScreen : IGameScreen, IDisposable
 
             c.CurrentLevelIndex = 1;
             return new MenuScreen(_resources);
+        }
+
+        if (_backgroundScreen.HasActiveCheckpoint)
+        {
+            _backgroundScreen.RespawnAtCheckpoint(c);
+            _resumedBackground = true;
+            return _backgroundScreen;
         }
 
         return new PlayingScreen(_resources, c);
@@ -79,7 +87,10 @@ public sealed class OutcomeScreen : IGameScreen, IDisposable
             return;
         }
 
-        _backgroundScreen.Dispose();
+        if (!_resumedBackground)
+        {
+            _backgroundScreen.Dispose();
+        }
         _disposed = true;
     }
 
@@ -91,5 +102,7 @@ public sealed class OutcomeScreen : IGameScreen, IDisposable
         ? (levelIndex >= GameResources.LevelPaths.Length
             ? "SPACE: Menu   |   R: Replay"
             : "SPACE: Next Level   |   R: Replay")
-        : "R or SPACE: Retry Level";
+        : (_backgroundScreen.HasActiveCheckpoint
+            ? "SPACE: Checkpoint   |   R: Full Restart"
+            : "R or SPACE: Retry Level");
 }
