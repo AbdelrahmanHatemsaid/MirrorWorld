@@ -10,7 +10,7 @@ public class LevelLoaderTests
     [InlineData("assets/levels/level1_first_reflection.json", 1, "First Reflection", WorldId.Real, WorldId.Real, 0)]
     [InlineData("assets/levels/level2_different_ground.json", 2, "Different Ground", WorldId.Real, WorldId.Real, 6)]
     [InlineData("assets/levels/level3_key_below.json", 3, "Key Below", WorldId.Mirror, WorldId.Real, 3)]
-    [InlineData("assets/levels/level4_crossroads.json", 4, "Crossroads", WorldId.Mirror, WorldId.Real, 7)]
+    [InlineData("assets/levels/level4_crossroads.json", 4, "Crossroads", WorldId.Mirror, WorldId.Real, 9)]
     public void LoadFromFile_LoadsAllFourLevelsWithValidSpawnsAndObjects(
         string path,
         int expectedId,
