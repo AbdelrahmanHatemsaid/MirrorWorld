@@ -16,7 +16,7 @@ public static class GameConstants
     public const float MirrorLineThickness = 4f;
 
     public const float Gravity = 980f;
-    public const float JumpSpeed = 420f;
+    public const float JumpSpeed = 460f;
     public const float MoveSpeed = 220f;
     public const float MaxFallSpeed = 650f;
     public const float MaxDeltaTime = 0.05f;
