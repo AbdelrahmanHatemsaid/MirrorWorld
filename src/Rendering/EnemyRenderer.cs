@@ -15,7 +15,7 @@ public sealed class EnemyRenderer
         float spriteSize = GameConstants.TileSize;
         foreach (ShooterEnemy enemy in enemySystem.Enemies)
         {
-            if (enemy.World != world)
+            if (!enemy.IsAlive || enemy.World != world)
             {
                 continue;
             }

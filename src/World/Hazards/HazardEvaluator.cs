@@ -87,7 +87,6 @@ public sealed class HazardEvaluator
     {
         Spike => $"Touched spikes in the {hazard.World} World",
         Projectile => $"Hit by plasma bolt in the {hazard.World} World",
-        ShooterEnemy => $"Collided with sentinel in the {hazard.World} World",
         _ => $"Hit hazard in the {hazard.World} World"
     };
 }

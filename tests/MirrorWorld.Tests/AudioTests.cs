@@ -10,6 +10,7 @@ public class AudioTests
     [InlineData("assets/audio/sfx_land.wav")]
     [InlineData("assets/audio/sfx_step.wav")]
     [InlineData("assets/audio/sfx_shoot.wav")]
+    [InlineData("assets/audio/sfx_enemy_kill.wav")]
     [InlineData("assets/audio/sfx_key.wav")]
     [InlineData("assets/audio/sfx_checkpoint.wav")]
     [InlineData("assets/audio/sfx_door_win.wav")]
@@ -58,6 +59,7 @@ public class AudioTests
         bank.PlayLand();
         bank.PlayFootstep();
         bank.PlayEnemyShoot();
+        bank.PlayEnemyKill();
         bank.PlayKeyCollect();
         bank.PlayCheckpoint();
         bank.PlayDoorWin();
@@ -65,7 +67,7 @@ public class AudioTests
         bank.PlayRespawn();
         bank.PlayRestart();
 
-        Assert.Equal(11, bank.Mixer.ActiveVoiceCount);
+        Assert.Equal(12, bank.Mixer.ActiveVoiceCount);
         Assert.True(bank.ToggleMute());
         Assert.False(bank.ToggleMute());
     }

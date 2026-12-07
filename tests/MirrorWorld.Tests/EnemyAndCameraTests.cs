@@ -94,10 +94,37 @@ public class EnemyAndCameraTests
         }
 
         Assert.NotEmpty(system.Projectiles);
-        Assert.True(system.GetActiveHazards().Count() > system.Enemies.Count);
+        Assert.Equal(system.Projectiles.Count, system.GetActiveHazards().Count());
 
         system.Reset();
         Assert.Empty(system.Projectiles);
+    }
+
+    [Fact]
+    public void EnemySystem_TouchingEnemy_KillsEnemyWithoutKillingPlayerAndResetsOnRespawn()
+    {
+        LevelData level = LevelLoader.LoadFromFile("assets/levels/level5_mirror_citadel.json");
+        var map = new TileMap(level);
+        EnemySystem system = EnemySystem.FromLevel(level, map);
+        ShooterEnemy firstEnemy = system.Enemies[0];
+
+        Assert.True(firstEnemy.IsAlive);
+        Box2 overlappingPlayer = firstEnemy.Bounds;
+        var safeMirror = new Box2(64f, -64f, 86f, -38f);
+
+        system.Update(1f / 60f, map, overlappingPlayer, safeMirror);
+        Assert.Equal(1, system.EnemiesDefeatedThisStep);
+        Assert.False(firstEnemy.IsAlive);
+        Assert.Equal(0, system.ShotsFiredThisStep);
+
+        var evaluator = new HazardEvaluator();
+        var context = new GameContext();
+        bool playerDied = evaluator.Evaluate(system.GetActiveHazards(), overlappingPlayer, safeMirror, context);
+        Assert.False(playerDied);
+        Assert.False(context.LevelFinished);
+
+        system.Reset();
+        Assert.True(firstEnemy.IsAlive);
     }
 
     [Fact]

@@ -87,6 +87,10 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
         _audioTracker.UpdatePostStep(dt, _worldPair, c.CurrentInput, wasRealGrounded, wasMirrorGrounded);
 
         _enemySystem.Update(dt, _worldPair.Map, _worldPair.Real.Bounds, _worldPair.Mirror.Bounds);
+        if (_enemySystem.EnemiesDefeatedThisStep > 0)
+        {
+            _resources.Audio.PlayEnemyKill();
+        }
         if (_enemySystem.ShotsFiredThisStep > 0)
         {
             _resources.Audio.PlayEnemyShoot();

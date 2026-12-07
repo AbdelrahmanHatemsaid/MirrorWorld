@@ -3,7 +3,7 @@ using OpenTK.Mathematics;
 
 namespace MirrorWorld.World;
 
-public sealed class ShooterEnemy : IHazard
+public sealed class ShooterEnemy
 {
     public const float BodySize = 26f;
     public const float DetectionRange = 380f;
@@ -40,7 +40,8 @@ public sealed class ShooterEnemy : IHazard
     public float PatrolDirection { get; private set; } = 1f;
     public float FireCooldown { get; private set; }
     public float FireFlashTimer { get; private set; }
-    public bool IsFiring => FireFlashTimer > 0f;
+    public bool IsAlive { get; private set; } = true;
+    public bool IsFiring => IsAlive && FireFlashTimer > 0f;
 
     public Box2 Bounds => new(Position.X, Position.Y, Position.X + BodySize, Position.Y + BodySize);
 
@@ -60,6 +61,11 @@ public sealed class ShooterEnemy : IHazard
 
     public Projectile? Update(float dt, TileMap map, Box2 playerBounds)
     {
+        if (!IsAlive)
+        {
+            return null;
+        }
+
         UpdatePatrol(dt, map);
         FireFlashTimer = MathF.Max(0f, FireFlashTimer - dt);
 
@@ -82,8 +88,15 @@ public sealed class ShooterEnemy : IHazard
         return new Projectile(World, Bounds.Center + direction * BarrelOffset, direction * _projectileSpeed);
     }
 
+    public void Kill()
+    {
+        IsAlive = false;
+        FireFlashTimer = 0f;
+    }
+
     public void Reset()
     {
+        IsAlive = true;
         Position = _spawnPosition;
         PatrolDirection = 1f;
         FacingRight = true;
@@ -91,8 +104,13 @@ public sealed class ShooterEnemy : IHazard
         FireFlashTimer = 0f;
     }
 
-    public bool Kills(Box2 characterBounds)
+    public bool Overlaps(Box2 characterBounds)
     {
+        if (!IsAlive)
+        {
+            return false;
+        }
+
         Box2 box = Bounds;
         return box.Min.X < characterBounds.Max.X && box.Max.X > characterBounds.Min.X
             && box.Min.Y < characterBounds.Max.Y && box.Max.Y > characterBounds.Min.Y;

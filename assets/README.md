@@ -48,7 +48,7 @@ All sprite sheets use crisp `GL_NEAREST` pixel-art with 32-bit RGBA transparency
 44.1 kHz 16-bit mono PCM WAV files mixed polyphonically at runtime by `SoundBank` / `AudioMixer`:
 - `bgm_mirror.wav`: Seamless 16s looping D-minor synthwave puzzle music.
 - `sfx_jump.wav`, `sfx_land.wav`, `sfx_step.wav`: Player movement & jump feedback.
-- `sfx_shoot.wav`: Sentinel energy bolt firing zap.
+- `sfx_shoot.wav`, `sfx_enemy_kill.wav`: Sentinel firing zap and sentinel defeat crunch-pop.
 - `sfx_key.wav`, `sfx_checkpoint.wav`, `sfx_door_win.wav`: Key pickup chime, checkpoint activation, and portal clear fanfare.
 - `sfx_death.wav`, `sfx_respawn.wav`, `sfx_menu_start.wav`, `sfx_restart.wav`: Shatter impact, checkpoint respawn, menu start, and restart sounds.
 

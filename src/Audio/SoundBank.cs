@@ -7,6 +7,7 @@ public sealed class SoundBank : IDisposable
     private readonly WavData _land;
     private readonly WavData _step;
     private readonly WavData _shoot;
+    private readonly WavData _enemyKill;
     private readonly WavData _key;
     private readonly WavData _checkpoint;
     private readonly WavData _doorWin;
@@ -25,6 +26,7 @@ public sealed class SoundBank : IDisposable
         _land = WavData.LoadFromFile("assets/audio/sfx_land.wav");
         _step = WavData.LoadFromFile("assets/audio/sfx_step.wav");
         _shoot = WavData.LoadFromFile("assets/audio/sfx_shoot.wav");
+        _enemyKill = WavData.LoadFromFile("assets/audio/sfx_enemy_kill.wav");
         _key = WavData.LoadFromFile("assets/audio/sfx_key.wav");
         _checkpoint = WavData.LoadFromFile("assets/audio/sfx_checkpoint.wav");
         _doorWin = WavData.LoadFromFile("assets/audio/sfx_door_win.wav");
@@ -54,6 +56,7 @@ public sealed class SoundBank : IDisposable
     public void PlayLand() => _mixer.PlayOneShot(_land, 0.38f);
     public void PlayFootstep() => _mixer.PlayOneShot(_step, 0.22f);
     public void PlayEnemyShoot() => _mixer.PlayOneShot(_shoot, 0.42f);
+    public void PlayEnemyKill() => _mixer.PlayOneShot(_enemyKill, 0.65f);
     public void PlayKeyCollect() => _mixer.PlayOneShot(_key, 0.65f);
     public void PlayCheckpoint() => _mixer.PlayOneShot(_checkpoint, 0.62f);
     public void PlayDoorWin() => _mixer.PlayOneShot(_doorWin, 0.72f);

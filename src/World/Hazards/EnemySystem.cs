@@ -16,6 +16,7 @@ public sealed class EnemySystem
     public IReadOnlyList<ShooterEnemy> Enemies => _enemies;
     public IReadOnlyList<Projectile> Projectiles => _projectiles;
     public int ShotsFiredThisStep { get; private set; }
+    public int EnemiesDefeatedThisStep { get; private set; }
 
     public static EnemySystem FromLevel(LevelData level, TileMap map)
     {
@@ -33,10 +34,23 @@ public sealed class EnemySystem
     public void Update(float dt, TileMap map, Box2 realPlayerBounds, Box2 mirrorPlayerBounds)
     {
         ShotsFiredThisStep = 0;
+        EnemiesDefeatedThisStep = 0;
         float clampedDt = Math.Clamp(dt, 0f, GameConstants.MaxDeltaTime);
         foreach (ShooterEnemy enemy in _enemies)
         {
+            if (!enemy.IsAlive)
+            {
+                continue;
+            }
+
             Box2 target = enemy.World == WorldId.Real ? realPlayerBounds : mirrorPlayerBounds;
+            if (enemy.Overlaps(target))
+            {
+                enemy.Kill();
+                EnemiesDefeatedThisStep++;
+                continue;
+            }
+
             Projectile? spawned = enemy.Update(clampedDt, map, target);
             if (spawned != null)
             {
@@ -57,11 +71,6 @@ public sealed class EnemySystem
 
     public IEnumerable<IHazard> GetActiveHazards()
     {
-        foreach (ShooterEnemy enemy in _enemies)
-        {
-            yield return enemy;
-        }
-
         foreach (Projectile projectile in _projectiles)
         {
             if (projectile.IsActive)
@@ -74,6 +83,7 @@ public sealed class EnemySystem
     public void Reset()
     {
         ShotsFiredThisStep = 0;
+        EnemiesDefeatedThisStep = 0;
         foreach (ShooterEnemy enemy in _enemies)
         {
             enemy.Reset();
