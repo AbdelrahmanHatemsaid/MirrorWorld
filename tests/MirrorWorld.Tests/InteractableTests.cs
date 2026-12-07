@@ -104,4 +104,43 @@ public class InteractableTests
         Assert.False(context.KeyCollected);
         Assert.False(context.LevelFinished);
     }
+
+    [Fact]
+    public void Level3_SimulatedJumpsReachBothMirrorKeyPlatformAndRealDoorPlatform()
+    {
+        LevelData level = LevelLoader.LoadFromFile("assets/levels/level3_key_below.json");
+        var pair = MirrorWorld.MirrorLogic.WorldPair.FromLevel(level);
+        var sync = new MirrorWorld.MirrorLogic.MirrorSyncService();
+        var context = new GameContext();
+        using WinCondition win = WinCondition.FromLevel(level, pair.Map, context.EventBus);
+
+        // Settle, then jump under Mirror key platform at col 13, row 2 (y=-96)
+        pair.Real.Position = new Vector2(360f, 32f);
+        pair.Mirror.Position = new Vector2(360f, -58f);
+        sync.Step(pair, InputCommand.None, 0.016f);
+
+        sync.Step(pair, new InputCommand(1f, Jump: true, Restart: false), 0.016f);
+        for (int i = 0; i < 45; i++)
+        {
+            sync.Step(pair, new InputCommand(1f, Jump: false, Restart: false), 0.016f);
+            win.Evaluate(pair.Real.Bounds, pair.Mirror.Bounds, context);
+        }
+
+        Assert.True(win.Key.IsCollected);
+        Assert.True(win.Door.IsUnlocked);
+
+        // Walk to Real door platform approach (col 15, x=480) and jump up onto row 6 (y=96)
+        pair.Real.Position = new Vector2(480f, 32f);
+        pair.Mirror.Position = new Vector2(480f, -58f);
+        sync.Step(pair, InputCommand.None, 0.016f);
+        sync.Step(pair, new InputCommand(1f, Jump: true, Restart: false), 0.016f);
+        for (int i = 0; i < 60; i++)
+        {
+            sync.Step(pair, new InputCommand(1f, Jump: false, Restart: false), 0.016f);
+            win.Evaluate(pair.Real.Bounds, pair.Mirror.Bounds, context);
+        }
+
+        Assert.True(context.LevelFinished);
+        Assert.True(context.LevelWon);
+    }
 }
