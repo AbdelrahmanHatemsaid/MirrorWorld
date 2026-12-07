@@ -12,7 +12,9 @@ public sealed class LevelRenderer
         Texture2D items,
         TileMap map,
         LevelData level,
-        WorldId world)
+        WorldId world,
+        bool keyCollected = false,
+        bool doorUnlocked = false)
     {
         int spriteRow = world == WorldId.Real ? 0 : 1;
         for (int row = 0; row < map.Rows; row++)
@@ -32,8 +34,13 @@ public sealed class LevelRenderer
         }
 
         DrawSpikes(batch, tileset, map, level, world);
-        DrawInteractable(batch, items, map, level.Key, 0, world);
-        DrawInteractable(batch, items, map, level.Door, 2, world);
+        if (!keyCollected)
+        {
+            DrawInteractable(batch, items, map, level.Key, 0, world);
+        }
+
+        int doorCol = doorUnlocked ? 3 : 2;
+        DrawInteractable(batch, items, map, level.Door, doorCol, world);
     }
 
     private static void DrawSpikes(
