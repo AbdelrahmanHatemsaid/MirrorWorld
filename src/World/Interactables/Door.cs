@@ -56,7 +56,7 @@ public sealed class Door : IInteractable, IDisposable
         context.LevelWon = true;
         eventBus.Publish(new LevelOutcomeEvent(
             Won: true,
-            Reason: $"Reached {Id} in {World} world."));
+            Reason: "Portal reached!"));
     }
 
     public void Reset() => IsUnlocked = false;

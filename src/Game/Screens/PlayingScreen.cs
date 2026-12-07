@@ -125,6 +125,12 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
         _resources.Batch.Begin(_resources.Camera.GetStackedProjectionMatrix());
         _resources.Batch.Draw(_resources.Tileset, glowRect, whiteTile, new Color4(0.40f, 0.90f, 0.98f, 0.25f * pulse));
         _resources.Batch.Draw(_resources.Tileset, coreRect, whiteTile, new Color4(0.65f, 0.98f, 1.00f, 0.95f * pulse));
+        SpriteRegion mirrorStrip = _resources.Tileset.GetGridRegion(7, 0);
+        float tile = GameConstants.TileSize;
+        for (int col = 0; col < GameConstants.LevelColumns; col++)
+        {
+            _resources.Batch.Draw(_resources.Tileset, new Vector2(col * tile, -tile * 0.5f), new Vector2(tile, tile), mirrorStrip, new Color4(1f, 1f, 1f, 0.45f * pulse));
+        }
         _resources.Batch.End();
     }
 }
