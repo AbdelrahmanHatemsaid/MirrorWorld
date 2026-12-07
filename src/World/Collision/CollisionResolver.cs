@@ -8,6 +8,7 @@ public readonly record struct CollisionResult(Vector2 Position, Vector2 Velocity
 public sealed class CollisionResolver
 {
     private const float EdgeEpsilon = 0.001f;
+    private const float OneWayTolerance = 4f;
 
     public CollisionResult MoveAndCollide(
         TileMap map,
@@ -20,6 +21,7 @@ public sealed class CollisionResolver
     {
         ArgumentNullException.ThrowIfNull(map);
 
+        Vector2 previousPos = position;
         Vector2 nextPos = position;
         Vector2 nextVel = velocity;
 
@@ -27,7 +29,7 @@ public sealed class CollisionResolver
         ResolveHorizontal(map, world, size, ref nextPos, ref nextVel);
 
         nextPos.Y += nextVel.Y * dt;
-        bool grounded = ResolveVertical(map, world, size, gravitySign, ref nextPos, ref nextVel);
+        bool grounded = ResolveVertical(map, world, size, previousPos, gravitySign, ref nextPos, ref nextVel);
 
         return new CollisionResult(nextPos, nextVel, grounded);
     }
@@ -48,32 +50,49 @@ public sealed class CollisionResolver
         }
 
         var bounds = new Box2(pos.X, pos.Y + EdgeEpsilon, pos.X + size.X, pos.Y + size.Y - EdgeEpsilon);
-        foreach (Box2 tile in map.GetOverlappingSolidTiles(world, bounds))
+        foreach (TileHit hit in map.GetOverlappingTiles(world, bounds))
         {
+            if (TileMap.IsOneWayPlatform(hit.Type))
+            {
+                continue;
+            }
+
             if (vel.X > 0f)
             {
-                pos.X = MathF.Min(pos.X, tile.Min.X - size.X);
+                pos.X = MathF.Min(pos.X, hit.Bounds.Min.X - size.X);
                 vel.X = 0f;
             }
             else if (vel.X < 0f)
             {
-                pos.X = MathF.Max(pos.X, tile.Max.X);
+                pos.X = MathF.Max(pos.X, hit.Bounds.Max.X);
                 vel.X = 0f;
             }
         }
     }
 
     private static bool ResolveVertical(
-        TileMap map, WorldId world, Vector2 size, float gravitySign, ref Vector2 pos, ref Vector2 vel)
+        TileMap map,
+        WorldId world,
+        Vector2 size,
+        Vector2 previousPos,
+        float gravitySign,
+        ref Vector2 pos,
+        ref Vector2 vel)
     {
         bool grounded = false;
         var bounds = new Box2(pos.X + EdgeEpsilon, pos.Y, pos.X + size.X - EdgeEpsilon, pos.Y + size.Y);
 
-        foreach (Box2 tile in map.GetOverlappingSolidTiles(world, bounds))
+        foreach (TileHit hit in map.GetOverlappingTiles(world, bounds))
         {
+            if (TileMap.IsOneWayPlatform(hit.Type))
+            {
+                grounded |= ResolveOneWayVertical(hit.Bounds, size, previousPos, gravitySign, ref pos, ref vel);
+                continue;
+            }
+
             if (vel.Y < 0f)
             {
-                pos.Y = MathF.Max(pos.Y, tile.Max.Y);
+                pos.Y = MathF.Max(pos.Y, hit.Bounds.Max.Y);
                 vel.Y = 0f;
                 if (gravitySign > 0f)
                 {
@@ -82,7 +101,7 @@ public sealed class CollisionResolver
             }
             else if (vel.Y > 0f)
             {
-                pos.Y = MathF.Min(pos.Y, tile.Min.Y - size.Y);
+                pos.Y = MathF.Min(pos.Y, hit.Bounds.Min.Y - size.Y);
                 vel.Y = 0f;
                 if (gravitySign < 0f)
                 {
@@ -92,5 +111,30 @@ public sealed class CollisionResolver
         }
 
         return grounded;
+    }
+
+    private static bool ResolveOneWayVertical(
+        Box2 tile,
+        Vector2 size,
+        Vector2 previousPos,
+        float gravitySign,
+        ref Vector2 pos,
+        ref Vector2 vel)
+    {
+        if (gravitySign > 0f && vel.Y <= 0f && previousPos.Y >= tile.Max.Y - OneWayTolerance)
+        {
+            pos.Y = MathF.Max(pos.Y, tile.Max.Y);
+            vel.Y = 0f;
+            return true;
+        }
+
+        if (gravitySign < 0f && vel.Y >= 0f && previousPos.Y + size.Y <= tile.Min.Y + OneWayTolerance)
+        {
+            pos.Y = MathF.Min(pos.Y, tile.Min.Y - size.Y);
+            vel.Y = 0f;
+            return true;
+        }
+
+        return false;
     }
 }

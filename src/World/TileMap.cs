@@ -3,6 +3,8 @@ using OpenTK.Mathematics;
 
 namespace MirrorWorld.World;
 
+public readonly record struct TileHit(Box2 Bounds, TileType Type);
+
 public sealed class TileMap
 {
     private readonly TileType[,] _realTiles;
@@ -41,6 +43,9 @@ public sealed class TileMap
     public bool IsSolid(WorldId world, int col, int row) =>
         GetTile(world, col, row) != TileType.Empty;
 
+    public static bool IsOneWayPlatform(TileType type) =>
+        type is TileType.Platform or TileType.WorldOnlyPlatform;
+
     public Box2 GetTileBounds(WorldId world, int col, int row)
     {
         float minX = col * TileSize;
@@ -62,13 +67,22 @@ public sealed class TileMap
     public Vector2 GetSpawnPosition(WorldId world)
     {
         GridCoord spawn = world == WorldId.Real ? RealSpawn : MirrorSpawn;
-        Box2 cell = GetTileBounds(world, spawn.Col, spawn.Row);
-        return cell.Min;
+        return GetTileBounds(world, spawn.Col, spawn.Row).Min;
     }
 
     public List<Box2> GetOverlappingSolidTiles(WorldId world, Box2 bounds)
     {
         var result = new List<Box2>();
+        foreach (TileHit hit in GetOverlappingTiles(world, bounds))
+        {
+            result.Add(hit.Bounds);
+        }
+        return result;
+    }
+
+    public List<TileHit> GetOverlappingTiles(WorldId world, Box2 bounds)
+    {
+        var result = new List<TileHit>();
         int minCol = Math.Clamp((int)MathF.Floor(bounds.Min.X / TileSize), 0, Columns - 1);
         int maxCol = Math.Clamp((int)MathF.Floor((bounds.Max.X - 0.001f) / TileSize), 0, Columns - 1);
 
@@ -76,7 +90,8 @@ public sealed class TileMap
         {
             for (int col = minCol; col <= maxCol; col++)
             {
-                if (!IsSolid(world, col, row))
+                TileType type = GetTile(world, col, row);
+                if (type == TileType.Empty)
                 {
                     continue;
                 }
@@ -84,7 +99,7 @@ public sealed class TileMap
                 Box2 tileBox = GetTileBounds(world, col, row);
                 if (Overlaps(bounds, tileBox))
                 {
-                    result.Add(tileBox);
+                    result.Add(new TileHit(tileBox, type));
                 }
             }
         }
