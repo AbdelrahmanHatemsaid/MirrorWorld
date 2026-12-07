@@ -44,7 +44,17 @@ All sprite sheets use crisp `GL_NEAREST` pixel-art with 32-bit RGBA transparency
 
 ---
 
-## 3. Level JSON Schema (`assets/levels/`)
+## 3. Audio Assets (`assets/audio/`)
+44.1 kHz 16-bit mono PCM WAV files mixed polyphonically at runtime by `SoundBank` / `AudioMixer`:
+- `bgm_mirror.wav`: Seamless 16s looping D-minor synthwave puzzle music.
+- `sfx_jump.wav`, `sfx_land.wav`, `sfx_step.wav`: Player movement & jump feedback.
+- `sfx_shoot.wav`: Sentinel energy bolt firing zap.
+- `sfx_key.wav`, `sfx_checkpoint.wav`, `sfx_door_win.wav`: Key pickup chime, checkpoint activation, and portal clear fanfare.
+- `sfx_death.wav`, `sfx_respawn.wav`, `sfx_menu_start.wav`, `sfx_restart.wav`: Shatter impact, checkpoint respawn, menu start, and restart sounds.
+
+---
+
+## 4. Level JSON Schema (`assets/levels/`)
 Levels are `24 × 9` tiles per world (`tileSize = 32`, world width `768`, half-height `288`):
 - **Real World (`realLayer`):** `row 0` is the top sky; `row 8` is the base floor just above the mirror line.
 - **Mirror World (`mirrorLayer`):** `row 0` is the mirror floor just below the mirror line (where inverted gravity pulls upward); `row 8` is the lower edge away from the mirror line.

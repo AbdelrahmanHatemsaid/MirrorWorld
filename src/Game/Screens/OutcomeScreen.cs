@@ -25,6 +25,7 @@ public sealed class OutcomeScreen : IGameScreen, IDisposable
     {
         if (c.CurrentInput.Restart)
         {
+            _resources.Audio.PlayRestart();
             return new PlayingScreen(_resources, c);
         }
 
@@ -35,6 +36,7 @@ public sealed class OutcomeScreen : IGameScreen, IDisposable
 
         if (_won)
         {
+            _resources.Audio.PlayMenuStart();
             if (c.CurrentLevelIndex < GameResources.LevelPaths.Length)
             {
                 c.CurrentLevelIndex++;
@@ -52,6 +54,7 @@ public sealed class OutcomeScreen : IGameScreen, IDisposable
             return _backgroundScreen;
         }
 
+        _resources.Audio.PlayRestart();
         return new PlayingScreen(_resources, c);
     }
 

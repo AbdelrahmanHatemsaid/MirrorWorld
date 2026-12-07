@@ -15,6 +15,7 @@ public sealed class EnemySystem
 
     public IReadOnlyList<ShooterEnemy> Enemies => _enemies;
     public IReadOnlyList<Projectile> Projectiles => _projectiles;
+    public int ShotsFiredThisStep { get; private set; }
 
     public static EnemySystem FromLevel(LevelData level, TileMap map)
     {
@@ -31,6 +32,7 @@ public sealed class EnemySystem
 
     public void Update(float dt, TileMap map, Box2 realPlayerBounds, Box2 mirrorPlayerBounds)
     {
+        ShotsFiredThisStep = 0;
         float clampedDt = Math.Clamp(dt, 0f, GameConstants.MaxDeltaTime);
         foreach (ShooterEnemy enemy in _enemies)
         {
@@ -39,6 +41,7 @@ public sealed class EnemySystem
             if (spawned != null)
             {
                 _projectiles.Add(spawned);
+                ShotsFiredThisStep++;
             }
         }
 
@@ -70,6 +73,7 @@ public sealed class EnemySystem
 
     public void Reset()
     {
+        ShotsFiredThisStep = 0;
         foreach (ShooterEnemy enemy in _enemies)
         {
             enemy.Reset();

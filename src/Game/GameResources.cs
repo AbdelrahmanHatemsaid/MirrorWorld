@@ -1,3 +1,4 @@
+using MirrorWorld.Audio;
 using MirrorWorld.Core;
 using MirrorWorld.Player;
 using MirrorWorld.Rendering;
@@ -41,6 +42,8 @@ public sealed class GameResources : IDisposable
         CharacterRenderer = new CharacterRenderer();
         EnemyRenderer = new EnemyRenderer();
         CheckpointRenderer = new CheckpointRenderer();
+        Audio = new SoundBank();
+        Audio.StartMusic();
     }
 
     public ShaderProgram Shader { get; }
@@ -59,6 +62,7 @@ public sealed class GameResources : IDisposable
     public CharacterRenderer CharacterRenderer { get; }
     public EnemyRenderer EnemyRenderer { get; }
     public CheckpointRenderer CheckpointRenderer { get; }
+    public SoundBank Audio { get; }
 
     public static string GetLevelPath(int levelIndex)
     {
@@ -74,6 +78,7 @@ public sealed class GameResources : IDisposable
         }
 
         ShimmerPass.Dispose();
+        Audio.Dispose();
         Batch.Dispose();
         FontTexture.Dispose();
         Enemies.Dispose();

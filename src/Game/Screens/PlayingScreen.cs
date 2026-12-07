@@ -16,6 +16,7 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
     private readonly EnemySystem _enemySystem;
     private readonly CheckpointSystem _checkpointSystem;
     private readonly WinCondition _winCondition;
+    private readonly GameplayAudioTracker _audioTracker;
     private readonly MirrorSyncService _syncService = new();
     private readonly HazardEvaluator _hazardEvaluator = new();
     private readonly GameEventBus _eventBus;
@@ -38,6 +39,7 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
         _enemySystem = EnemySystem.FromLevel(_level, _worldPair.Map);
         _checkpointSystem = CheckpointSystem.FromLevel(_level, _worldPair.Map);
         _winCondition = WinCondition.FromLevel(_level, _worldPair.Map, _eventBus);
+        _audioTracker = new GameplayAudioTracker(_resources.Audio, _eventBus);
 
         _resources.Camera.Zoom = _level.CameraZoom > 0f ? _level.CameraZoom : 1f;
         UpdateCamera();
@@ -61,6 +63,7 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
         }
 
         _enemySystem.Reset();
+        _resources.Audio.PlayRespawn();
         _outcomeReason = string.Empty;
         UpdateCamera();
     }
@@ -73,19 +76,30 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
             _worldPair.ResetToSpawns();
             _enemySystem.Reset();
             _winCondition.Reset(c);
+            _resources.Audio.PlayRestart();
             _outcomeReason = string.Empty;
             UpdateCamera();
             return this;
         }
 
+        var (wasRealGrounded, wasMirrorGrounded) = _audioTracker.CapturePreStep(_worldPair, c.CurrentInput);
         _syncService.Step(_worldPair, c.CurrentInput, dt);
+        _audioTracker.UpdatePostStep(dt, _worldPair, c.CurrentInput, wasRealGrounded, wasMirrorGrounded);
+
         _enemySystem.Update(dt, _worldPair.Map, _worldPair.Real.Bounds, _worldPair.Mirror.Bounds);
+        if (_enemySystem.ShotsFiredThisStep > 0)
+        {
+            _resources.Audio.PlayEnemyShoot();
+        }
         UpdateCamera();
 
         var allHazards = _hazards.Concat(_enemySystem.GetActiveHazards());
         if (!_hazardEvaluator.Evaluate(allHazards, _worldPair.Map, _worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c))
         {
-            _checkpointSystem.Evaluate(_worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c);
+            if (_checkpointSystem.Evaluate(_worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c))
+            {
+                _resources.Audio.PlayCheckpoint();
+            }
             _winCondition.Evaluate(_worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c);
         }
 
@@ -120,6 +134,7 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
             return;
         }
 
+        _audioTracker.Dispose();
         _eventBus.Unsubscribe<LevelOutcomeEvent>(OnLevelOutcome);
         _winCondition.Dispose();
         _disposed = true;

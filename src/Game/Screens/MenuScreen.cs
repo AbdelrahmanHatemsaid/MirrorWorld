@@ -23,6 +23,7 @@ public sealed class MenuScreen : IGameScreen
     {
         if (c.CurrentInput.Jump)
         {
+            _resources.Audio.PlayMenuStart();
             c.CurrentLevelIndex = 1;
             return new PlayingScreen(_resources, c);
         }
