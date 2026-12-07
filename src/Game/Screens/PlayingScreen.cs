@@ -79,7 +79,7 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
         _resources.ShimmerPass.EndCaptureAndRender(layout.MirrorViewport, c.ElapsedTime);
 
         ViewportLayout.EndScissorPass(layout.FullContentViewport);
-        RenderMirrorLine(c.ElapsedTime);
+        RenderMirrorLine();
         _resources.Hud.Render(
             _resources.Batch, _resources.Font, _resources.Tileset,
             _resources.Items, _resources.Camera, c, _level.Name);
@@ -118,23 +118,13 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
         _resources.Batch.End();
     }
 
-    private void RenderMirrorLine(float elapsedTime)
+    private void RenderMirrorLine()
     {
-        float pulse = 0.85f + 0.15f * MathF.Sin(elapsedTime * 3.0f);
-        float halfThickness = GameConstants.MirrorLineThickness * 0.5f;
-        var glowRect = new Box2(0f, -halfThickness * 3f, GameConstants.WorldWidth, halfThickness * 3f);
-        var coreRect = new Box2(0f, -halfThickness, GameConstants.WorldWidth, halfThickness);
+        var seamRect = new Box2(0f, -1.5f, GameConstants.WorldWidth, 1.5f);
         var whiteTile = _resources.Tileset.GetGridRegion(0, 3);
-        SpriteRegion mirrorStrip = _resources.Tileset.GetGridRegion(7, 0);
 
         _resources.Batch.Begin(_resources.Camera.GetUiProjectionMatrix());
-        _resources.Batch.Draw(_resources.Tileset, glowRect, whiteTile, new Color4(0.40f, 0.90f, 0.98f, 0.25f * pulse));
-        _resources.Batch.Draw(_resources.Tileset, coreRect, whiteTile, new Color4(0.65f, 0.98f, 1.00f, 0.95f * pulse));
-        float tile = GameConstants.TileSize;
-        for (int col = 0; col < GameConstants.LevelColumns; col++)
-        {
-            _resources.Batch.Draw(_resources.Tileset, new Vector2(col * tile, -tile * 0.5f), new Vector2(tile, tile), mirrorStrip, new Color4(1f, 1f, 1f, 0.45f * pulse));
-        }
+        _resources.Batch.Draw(_resources.Tileset, seamRect, whiteTile, new Color4(0.28f, 0.30f, 0.46f, 0.85f));
         _resources.Batch.End();
     }
 }
