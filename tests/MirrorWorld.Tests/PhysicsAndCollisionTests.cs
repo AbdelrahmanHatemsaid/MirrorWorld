@@ -184,4 +184,49 @@ public class PhysicsAndCollisionTests
         Assert.True(real.IsGrounded);
         Assert.Equal(96f, real.Position.Y, 2);
     }
+
+    [Fact]
+    public void CollisionResolver_WalkingSlightlyOverGroundLedge_DropsOntoSpikes()
+    {
+        LevelData level = LevelLoader.LoadFromFile("assets/levels/level2_different_ground.json");
+        var map = new TileMap(level);
+        var physics = new PhysicsSystem();
+        IReadOnlyList<IHazard> hazards = HazardEvaluator.BuildFromLevel(level, map);
+        var evaluator = new HazardEvaluator();
+        var context = new GameContext();
+
+        // Start on col 5 (160..192) and step right until center passes the 192px edge over col 6 pit spikes
+        var real = new Character(WorldId.Real, new Vector2(180f, 32f), 1f);
+        var safeMirror = new Box2(180f, -58f, 202f, -32f);
+        var moveRight = new InputCommand(1f, Jump: false, Restart: false);
+
+        for (int i = 0; i < 20 && !context.LevelFinished; i++)
+        {
+            physics.Step(real, moveRight, map, 1f / 60f);
+            evaluator.Evaluate(hazards, map, real.Bounds, safeMirror, context);
+        }
+
+        Assert.True(context.LevelFinished, $"Expected character stepping over col 5 edge (x={real.Position.X}, y={real.Position.Y}) to drop onto col 6 spikes.");
+        Assert.False(context.LevelWon);
+    }
+
+    [Fact]
+    public void OneWayPlatform_WalkingAcrossOneTileGapWithoutJumping_DropsThroughGap()
+    {
+        LevelData level = LevelLoader.LoadFromFile("assets/levels/level4_crossroads.json");
+        var map = new TileMap(level);
+        var physics = new PhysicsSystem();
+
+        // Real row 6 has platforms at cols 5..6 (160..224), 1-tile gap at col 7 (224..256), and cols 8..9 (256..320)
+        var real = new Character(WorldId.Real, new Vector2(190f, 96f), 1f);
+        var moveRight = new InputCommand(1f, Jump: false, Restart: false);
+
+        for (int i = 0; i < 35; i++)
+        {
+            physics.Step(real, moveRight, map, 1f / 60f);
+        }
+
+        // Running straight across a 1-tile platform gap must drop through below y=96 rather than snapping onto col 8
+        Assert.True(real.Position.Y < 80f, $"Expected character to fall through 1-tile platform gap, but stayed at y={real.Position.Y}.");
+    }
 }

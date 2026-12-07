@@ -48,6 +48,8 @@ public sealed class Key : IInteractable
         eventBus.Publish(new KeyCollectedEvent(Id, World));
     }
 
+    public void RestoreState(bool collected) => IsCollected = collected;
+
     public void Reset() => IsCollected = false;
 
     private static bool Overlaps(Box2 a, Box2 b) =>

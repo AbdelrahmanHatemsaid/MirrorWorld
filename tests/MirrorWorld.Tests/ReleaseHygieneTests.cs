@@ -9,7 +9,7 @@ public class ReleaseHygieneTests
     [Fact]
     public void GameResources_LevelPaths_AllLoadCleanly()
     {
-        Assert.Equal(4, GameResources.LevelPaths.Length);
+        Assert.Equal(7, GameResources.LevelPaths.Length);
         for (int i = 1; i <= GameResources.LevelPaths.Length; i++)
         {
             LevelData level = LevelLoader.LoadFromFile(GameResources.GetLevelPath(i));

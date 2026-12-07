@@ -23,11 +23,11 @@ public class ShimmerPassTests
     }
 
     [Fact]
-    public void MirrorShimmerPass_DefaultParameters_AreWithinReasonableVisualBounds()
+    public void MirrorShimmerPass_DefaultParameters_DisableWobbleAndExcessiveGlow()
     {
-        Assert.InRange(MirrorShimmerPass.DefaultShimmerStrength, 0.0005f, 0.02f);
-        Assert.InRange(MirrorShimmerPass.DefaultGlowHeight, 0.01f, 0.5f);
-        Assert.True(MirrorShimmerPass.DefaultMirrorTint.Z > MirrorShimmerPass.DefaultMirrorTint.X);
+        Assert.Equal(0f, MirrorShimmerPass.DefaultShimmerStrength);
+        Assert.Equal(0f, MirrorShimmerPass.DefaultGlowHeight);
+        Assert.InRange(MirrorShimmerPass.DefaultMirrorTint.Z, MirrorShimmerPass.DefaultMirrorTint.X, 1.0f);
     }
 
     [Fact]

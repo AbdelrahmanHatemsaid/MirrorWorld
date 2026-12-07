@@ -23,6 +23,7 @@ public sealed class MenuScreen : IGameScreen
     {
         if (c.CurrentInput.Jump)
         {
+            _resources.Audio.PlayMenuStart();
             c.CurrentLevelIndex = 1;
             return new PlayingScreen(_resources, c);
         }
@@ -32,6 +33,8 @@ public sealed class MenuScreen : IGameScreen
 
     public void Render(GameContext c)
     {
+        _resources.Camera.Zoom = 1f;
+        _resources.Camera.Position = Vector2.Zero;
         var layout = ViewportLayout.Compute(c.ViewportWidth, c.ViewportHeight);
         RenderBackgroundPreview(layout, c.ElapsedTime);
 
@@ -61,7 +64,7 @@ public sealed class MenuScreen : IGameScreen
         var backdrop = new Box2(0f, -halfH, GameConstants.WorldWidth, halfH);
         float pulse = 0.70f + 0.30f * MathF.Sin(elapsedTime * 3.5f);
 
-        _resources.Batch.Begin(_resources.Camera.GetStackedProjectionMatrix());
+        _resources.Batch.Begin(_resources.Camera.GetUiProjectionMatrix());
         _resources.Batch.Draw(_resources.Tileset, backdrop, _resources.Tileset.GetGridRegion(0, 3), new Color4(0.04f, 0.05f, 0.12f, 0.72f));
 
         _resources.Font.DrawCentered(_resources.Batch, "MIRROR WORLD", halfW, 92f, 2.5f, new Color4(0.65f, 0.96f, 1.0f, 1.0f));

@@ -29,13 +29,13 @@ public class HazardTests
         var map = new TileMap(level);
         IReadOnlyList<IHazard> hazards = HazardEvaluator.BuildFromLevel(level, map);
 
-        // Mirror spike at col 10, row 1 (cell x=320..352, y=-64..-32)
+        // Mirror spike embedded in ceiling row 0 at col 10 (cell x=320..352, y=-32..0)
         IHazard mirrorSpike = hazards.First(h => h.World == WorldId.Mirror);
 
-        // Character walking along Mirror row 0 ceiling (y=-58..-32) at x=325..347 hits spike
-        Assert.True(mirrorSpike.Kills(new Box2(325f, -58f, 347f, -32f)));
+        // Character falling into ceiling gap at col 10 (y=-26..0) hits embedded spike
+        Assert.True(mirrorSpike.Kills(new Box2(325f, -26f, 347f, 0f)));
 
-        // Character jumping down below spike reach (y=-90..-64) passes safely
+        // Character jumping down below spike pit (y=-90..-64) passes safely
         Assert.False(mirrorSpike.Kills(new Box2(325f, -90f, 347f, -64f)));
     }
 
@@ -56,8 +56,8 @@ public class HazardTests
         Assert.False(evaluator.Evaluate(hazards, safeReal, safeMirror, context));
         Assert.Empty(events);
 
-        // Real player hits spike at col 6, row 7 (x=192..224, y=32..64)
-        var lethalReal = new Box2(198f, 32f, 220f, 58f);
+        // Real player hits embedded spike at col 6, row 8 (x=192..224, y=0..32)
+        var lethalReal = new Box2(198f, 10f, 220f, 36f);
         Assert.True(evaluator.Evaluate(hazards, lethalReal, safeMirror, context));
         Assert.True(context.LevelFinished);
         Assert.False(context.LevelWon);
@@ -81,8 +81,8 @@ public class HazardTests
         context.EventBus.Subscribe<LevelOutcomeEvent>(e => outcome = e);
 
         var safeReal = new Box2(64f, 32f, 86f, 58f);
-        // Mirror spike at col 13, row 1 (x=416..448, y=-64..-32)
-        var lethalMirror = new Box2(422f, -58f, 444f, -32f);
+        // Mirror spike embedded at col 13, row 0 (x=416..448, y=-32..0)
+        var lethalMirror = new Box2(422f, -26f, 444f, 0f);
 
         Assert.True(evaluator.Evaluate(hazards, safeReal, lethalMirror, context));
         Assert.NotNull(outcome);
