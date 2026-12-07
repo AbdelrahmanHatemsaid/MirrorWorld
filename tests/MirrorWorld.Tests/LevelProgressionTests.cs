@@ -172,9 +172,10 @@ public class LevelProgressionTests
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
             Assert.False(context.LevelFinished, lossReason);
 
-            // Walk to end of Mirror col 12 / Real col 13, jump onto Real row 7 platform (col 13..14 -> x=416..480)
+            // Walk to end of Mirror col 12 / Real col 13, pause briefly so sentinel 0 fires safely below, then jump onto Real row 7 platform (col 13..14)
             WalkToX(pair, hazards, enemies, win, context, 390f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            WaitFrames(pair, hazards, enemies, win, context, frames: 28);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 18);
             Assert.False(context.LevelFinished, lossReason);
 
@@ -183,10 +184,8 @@ public class LevelProgressionTests
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 20);
             Assert.False(context.LevelFinished, lossReason);
 
-            // Pause briefly on col 17 so the slower Mirror bolt misses below, then vault over Real sentinel onto col 22
-            WalkToX(pair, hazards, enemies, win, context, 560f);
-            WaitFrames(pair, hazards, enemies, win, context, frames: 25);
-            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 42);
+            // Vault straight from col 16..17 over Real sentinel onto col 22
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 45);
             WalkToX(pair, hazards, enemies, win, context, 726f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
             Assert.False(context.LevelFinished, lossReason);

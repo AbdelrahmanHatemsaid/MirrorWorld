@@ -7,7 +7,7 @@ public sealed class ShooterEnemy : IHazard
 {
     public const float BodySize = 26f;
     public const float DetectionRange = 380f;
-    public const float PatrolSpeed = 52f;
+    public const float PatrolSpeed = 26f;
     public const float FireFlashDuration = 0.22f;
     private const float BarrelOffset = 14f;
 
