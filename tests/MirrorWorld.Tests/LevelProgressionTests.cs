@@ -186,7 +186,7 @@ public class LevelProgressionTests
 
             // Vault straight from col 16..17 over Real sentinel onto col 22
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 45);
-            WalkToX(pair, hazards, enemies, win, context, 726f);
+            WalkToX(pair, hazards, enemies, win, context, 718f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
             Assert.False(context.LevelFinished, lossReason);
 
@@ -276,14 +276,15 @@ public class LevelProgressionTests
 
             // Half 2: cols 29 -> 44 (key_6) -> 57 (door_6)
             WalkToX(pair, hazards, enemies, win, context, 960f);
-            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 24);
-            WalkToX(pair, hazards, enemies, win, context, 1042f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 20);
+            WalkToX(pair, hazards, enemies, win, context, 1038f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 26);
             WalkToX(pair, hazards, enemies, win, context, 1152f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
             Assert.False(context.LevelFinished, lossReason);
 
+            WaitFrames(pair, hazards, enemies, win, context, frames: 38);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 24);
             WalkToX(pair, hazards, enemies, win, context, 1280f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
@@ -408,13 +409,12 @@ public class LevelProgressionTests
             Assert.False(context.LevelFinished, lossReason);
 
             // Jump from cols 49..50 onto Real cols 53..55 / Mirror cols 52..53 before key_7 gap at col 54
-            WaitFrames(pair, hazards, enemies, win, context, frames: 26);
-            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 30);
-            WalkToX(pair, hazards, enemies, win, context, 1712f);
+            WaitFrames(pair, hazards, enemies, win, context, frames: 10);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 26);
+            WalkToX(pair, hazards, enemies, win, context, 1710f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
-            WaitFrames(pair, hazards, enemies, win, context, frames: 26);
-            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
-            WalkToX(pair, hazards, enemies, win, context, 1824f);
+            JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 32);
+            WalkToX(pair, hazards, enemies, win, context, 1836f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
             Assert.False(context.LevelFinished, lossReason);
             Assert.True(win.Key.IsCollected);
@@ -423,12 +423,13 @@ public class LevelProgressionTests
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 26);
             WalkToX(pair, hazards, enemies, win, context, 1952f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
+            WaitFrames(pair, hazards, enemies, win, context, frames: 75);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
             WalkToX(pair, hazards, enemies, win, context, 2048f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
             Assert.False(context.LevelFinished, lossReason);
 
-            WaitFrames(pair, hazards, enemies, win, context, frames: 65);
+            WaitFrames(pair, hazards, enemies, win, context, frames: 20);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
             WalkToX(pair, hazards, enemies, win, context, 2144f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
