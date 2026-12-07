@@ -47,8 +47,25 @@ public sealed class LevelRenderer
             }
 
             Box2 dest = map.GetLocalTileBounds(world, spike.Col, spike.Row);
-            batch.Draw(tileset, dest, tileset.GetGridRegion(0, 2), Color4.White);
+            int spriteCol = ResolveSpikeColumn(spike.Direction, world);
+            batch.Draw(tileset, dest, tileset.GetGridRegion(spriteCol, 2), Color4.White);
         }
+    }
+
+    private static int ResolveSpikeColumn(string direction, WorldId world)
+    {
+        if (Enum.TryParse<SpikeDirection>(direction, ignoreCase: true, out var dir))
+        {
+            return dir switch
+            {
+                SpikeDirection.Up => world == WorldId.Real ? 0 : 1,
+                SpikeDirection.Down => world == WorldId.Real ? 1 : 0,
+                SpikeDirection.Left => 2,
+                SpikeDirection.Right => 3,
+                _ => 0
+            };
+        }
+        return 0;
     }
 
     private static void DrawInteractable(
