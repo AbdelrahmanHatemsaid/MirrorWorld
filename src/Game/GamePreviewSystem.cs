@@ -9,7 +9,7 @@ namespace MirrorWorld.Game;
 
 public sealed class GamePreviewSystem : IGameSystem, IDisposable
 {
-    private const string DefaultLevelPath = "assets/levels/level2_different_ground.json";
+    private const string DefaultLevelPath = "assets/levels/level3_key_below.json";
 
     private readonly Camera2D _camera = new();
     private readonly LevelRenderer _levelRenderer = new();
@@ -24,6 +24,7 @@ public sealed class GamePreviewSystem : IGameSystem, IDisposable
     private Texture2D? _items;
     private LevelData? _level;
     private WorldPair? _worldPair;
+    private WinCondition? _winCondition;
     private IReadOnlyList<IHazard> _hazards = Array.Empty<IHazard>();
     private bool _disposed;
 
@@ -37,11 +38,12 @@ public sealed class GamePreviewSystem : IGameSystem, IDisposable
         _level = LevelLoader.LoadFromFile(DefaultLevelPath);
         _worldPair = WorldPair.FromLevel(_level);
         _hazards = HazardEvaluator.BuildFromLevel(_level, _worldPair.Map);
+        _winCondition = WinCondition.FromLevel(_level, _worldPair.Map, c.EventBus);
     }
 
     public void Update(float dt, GameContext c)
     {
-        if (_worldPair == null)
+        if (_worldPair == null || _winCondition == null)
         {
             return;
         }
@@ -49,7 +51,7 @@ public sealed class GamePreviewSystem : IGameSystem, IDisposable
         if (c.CurrentInput.Restart)
         {
             _worldPair.ResetToSpawns();
-            c.ResetLevelFlags();
+            _winCondition.Reset(c);
             return;
         }
 
@@ -59,13 +61,16 @@ public sealed class GamePreviewSystem : IGameSystem, IDisposable
         }
 
         _syncService.Step(_worldPair, c.CurrentInput, dt);
-        _hazardEvaluator.Evaluate(_hazards, _worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c);
+        if (!_hazardEvaluator.Evaluate(_hazards, _worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c))
+        {
+            _winCondition.Evaluate(_worldPair.Real.Bounds, _worldPair.Mirror.Bounds, c);
+        }
     }
 
     public void Render(GameContext c)
     {
         if (_batch == null || _tileset == null || _characters == null || _items == null
-            || _level == null || _worldPair == null)
+            || _level == null || _worldPair == null || _winCondition == null)
         {
             return;
         }
@@ -90,6 +95,7 @@ public sealed class GamePreviewSystem : IGameSystem, IDisposable
             return;
         }
 
+        _winCondition?.Dispose();
         _batch?.Dispose();
         _items?.Dispose();
         _characters?.Dispose();
@@ -102,7 +108,15 @@ public sealed class GamePreviewSystem : IGameSystem, IDisposable
     {
         ViewportLayout.BeginWorldPass(viewport, clearColor);
         _batch!.Begin(_camera.GetProjectionMatrix(mirrorY: player.World == WorldId.Mirror), transform);
-        _levelRenderer.RenderWorld(_batch, _tileset!, _items!, _worldPair!.Map, _level!, player.World);
+        _levelRenderer.RenderWorld(
+            _batch,
+            _tileset!,
+            _items!,
+            _worldPair!.Map,
+            _level!,
+            player.World,
+            _winCondition!.Key.IsCollected,
+            _winCondition.Door.IsUnlocked);
         _characterRenderer.Draw(_batch, _characters!, player);
         _batch.End();
     }
