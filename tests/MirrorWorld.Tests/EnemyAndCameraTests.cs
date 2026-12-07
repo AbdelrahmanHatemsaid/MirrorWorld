@@ -88,7 +88,7 @@ public class EnemyAndCameraTests
         var shiftedTarget = new Box2(firstRealTarget.Min.X - 120f, firstRealTarget.Min.Y, firstRealTarget.Min.X - 98f, firstRealTarget.Max.Y);
         var farMirrorTarget = new Box2(64f, -64f, 86f, -36f);
 
-        for (int i = 0; i < 90; i++)
+        for (int i = 0; i < 150; i++)
         {
             system.Update(1f / 60f, map, shiftedTarget, farMirrorTarget);
         }

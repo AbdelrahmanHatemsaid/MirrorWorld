@@ -245,7 +245,6 @@ public class LevelProgressionTests
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 22);
             WalkToX(pair, hazards, enemies, win, context, 390f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
-            WaitFrames(pair, hazards, enemies, win, context, frames: 28);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 18);
             WalkToX(pair, hazards, enemies, win, context, 464f);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 20);
@@ -284,7 +283,6 @@ public class LevelProgressionTests
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
             Assert.False(context.LevelFinished, lossReason);
 
-            WaitFrames(pair, hazards, enemies, win, context, frames: 38);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 24);
             WalkToX(pair, hazards, enemies, win, context, 1280f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
@@ -299,6 +297,7 @@ public class LevelProgressionTests
             Assert.False(context.LevelFinished, lossReason);
             Assert.True(win.Key.IsCollected);
 
+            WaitFrames(pair, hazards, enemies, win, context, frames: 32);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 42);
             WalkToX(pair, hazards, enemies, win, context, 1600f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
@@ -342,9 +341,10 @@ public class LevelProgressionTests
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);
             Assert.False(context.LevelFinished, lossReason);
 
-            WaitFrames(pair, hazards, enemies, win, context, frames: 28);
+            WaitFrames(pair, hazards, enemies, win, context, frames: 32);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 18);
             WalkToX(pair, hazards, enemies, win, context, 496f);
+            WaitFrames(pair, hazards, enemies, win, context, frames: 26);
             JumpRight(pair, hazards, enemies, win, context, holdMoveFrames: 20);
             WalkToX(pair, hazards, enemies, win, context, 576f);
             StepUntilGrounded(pair, hazards, enemies, win, context, moveX: 0f);

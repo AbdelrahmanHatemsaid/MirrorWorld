@@ -2755,7 +2755,7 @@
       "col": 20,
       "row": 13,
       "patrolRangeTiles": 1.0,
-      "fireInterval": 2.2,
+      "fireInterval": 3.2,
       "projectileSpeed": 120
     },
     {
@@ -2763,7 +2763,7 @@
       "col": 24,
       "row": 1,
       "patrolRangeTiles": 0.9,
-      "fireInterval": 2.2,
+      "fireInterval": 3.2,
       "projectileSpeed": 120
     },
     {
@@ -2771,7 +2771,7 @@
       "col": 31,
       "row": 1,
       "patrolRangeTiles": 0.6,
-      "fireInterval": 2.1,
+      "fireInterval": 3.0,
       "projectileSpeed": 125
     },
     {
@@ -2779,7 +2779,7 @@
       "col": 43,
       "row": 13,
       "patrolRangeTiles": 0.9,
-      "fireInterval": 2.0,
+      "fireInterval": 2.9,
       "projectileSpeed": 125
     },
     {
@@ -2787,7 +2787,7 @@
       "col": 52,
       "row": 1,
       "patrolRangeTiles": 0.6,
-      "fireInterval": 2.1,
+      "fireInterval": 3.1,
       "projectileSpeed": 120
     },
     {
@@ -2795,7 +2795,7 @@
       "col": 60,
       "row": 13,
       "patrolRangeTiles": 1.0,
-      "fireInterval": 2.0,
+      "fireInterval": 2.9,
       "projectileSpeed": 130
     },
     {
@@ -2803,7 +2803,7 @@
       "col": 70,
       "row": 1,
       "patrolRangeTiles": 0.9,
-      "fireInterval": 2.1,
+      "fireInterval": 3.0,
       "projectileSpeed": 125
     }
   ],

@@ -32,7 +32,7 @@ public readonly record struct EnemyData(
     int Col,
     int Row,
     float PatrolRangeTiles = 0f,
-    float FireInterval = 2.0f,
+    float FireInterval = 3.2f,
     float ProjectileSpeed = 210f);
 
 public readonly record struct InteractableData(string Id, WorldId World, int Col, int Row);
