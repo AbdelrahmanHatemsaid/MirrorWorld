@@ -44,12 +44,12 @@ public sealed class MenuScreen : IGameScreen
     {
         ViewportLayout.BeginWorldPass(layout.RealViewport, GameConstants.RealWorldClearColor);
         _resources.Batch.Begin(_resources.Camera.GetProjectionMatrix(mirrorY: false));
-        _resources.LevelRenderer.RenderWorld(_resources.Batch, _resources.Tileset, _resources.Items, _previewMap, _previewLevel, WorldId.Real);
+        _resources.LevelRenderer.RenderWorld(_resources.Batch, _resources.Tileset, _resources.Items, _previewMap, _previewLevel, WorldId.Real, elapsedTime: elapsedTime);
         _resources.Batch.End();
 
         _resources.ShimmerPass.BeginCapture(layout.MirrorViewport, GameConstants.MirrorWorldClearColor);
         _resources.Batch.Begin(_resources.Camera.GetProjectionMatrix(mirrorY: true), MirrorTransform.ReflectionMatrix);
-        _resources.LevelRenderer.RenderWorld(_resources.Batch, _resources.Tileset, _resources.Items, _previewMap, _previewLevel, WorldId.Mirror);
+        _resources.LevelRenderer.RenderWorld(_resources.Batch, _resources.Tileset, _resources.Items, _previewMap, _previewLevel, WorldId.Mirror, elapsedTime: elapsedTime);
         _resources.Batch.End();
         _resources.ShimmerPass.EndCaptureAndRender(layout.MirrorViewport, elapsedTime);
     }

@@ -64,10 +64,10 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
         var layout = ViewportLayout.Compute(c.ViewportWidth, c.ViewportHeight);
 
         ViewportLayout.BeginWorldPass(layout.RealViewport, GameConstants.RealWorldClearColor);
-        RenderWorldScene(_worldPair.Real, Matrix4.Identity);
+        RenderWorldScene(_worldPair.Real, Matrix4.Identity, c.ElapsedTime);
 
         _resources.ShimmerPass.BeginCapture(layout.MirrorViewport, GameConstants.MirrorWorldClearColor);
-        RenderWorldScene(_worldPair.Mirror, MirrorTransform.ReflectionMatrix);
+        RenderWorldScene(_worldPair.Mirror, MirrorTransform.ReflectionMatrix, c.ElapsedTime);
         _resources.ShimmerPass.EndCaptureAndRender(layout.MirrorViewport, c.ElapsedTime);
 
         ViewportLayout.EndScissorPass(layout.FullContentViewport);
@@ -97,7 +97,7 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
 
     private void OnLevelOutcome(LevelOutcomeEvent evt) => _outcomeReason = evt.Reason;
 
-    private void RenderWorldScene(Character player, Matrix4 transform)
+    private void RenderWorldScene(Character player, Matrix4 transform, float elapsedTime)
     {
         _resources.Batch.Begin(_resources.Camera.GetProjectionMatrix(mirrorY: player.World == WorldId.Mirror), transform);
         _resources.LevelRenderer.RenderWorld(
@@ -108,7 +108,8 @@ public sealed class PlayingScreen : IGameScreen, IDisposable
             _level,
             player.World,
             _winCondition.Key.IsCollected,
-            _winCondition.Door.IsUnlocked);
+            _winCondition.Door.IsUnlocked,
+            elapsedTime);
         _resources.CharacterRenderer.Draw(_resources.Batch, _resources.Characters, player);
         _resources.Batch.End();
     }
