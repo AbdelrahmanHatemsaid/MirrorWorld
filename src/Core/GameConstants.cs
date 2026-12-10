@@ -22,6 +22,6 @@ public static class GameConstants
     public const float MaxDeltaTime = 0.05f;
 
     public static readonly Color4 BackgroundClearColor = new(0.06f, 0.08f, 0.14f, 1.0f);
-    public static readonly Color4 RealWorldClearColor = new(0.08f, 0.10f, 0.18f, 1.0f);
-    public static readonly Color4 MirrorWorldClearColor = new(0.08f, 0.06f, 0.18f, 1.0f);
+    public static readonly Color4 RealWorldClearColor = new(0.11f, 0.14f, 0.24f, 1.0f);
+    public static readonly Color4 MirrorWorldClearColor = new(0.05f, 0.02f, 0.08f, 1.0f);
 }

@@ -27,7 +27,8 @@ public sealed class KeyboardInputProvider : IInputProvider
         bool jump = state.IsKeyPressed(Keys.Space)
             || state.IsKeyPressed(Keys.W)
             || state.IsKeyPressed(Keys.Up);
+        bool drop = state.IsKeyPressed(Keys.S) || state.IsKeyPressed(Keys.Down);
         bool restart = state.IsKeyPressed(Keys.R);
-        return new InputSnapshot(left, right, jump, restart);
+        return new InputSnapshot(left, right, jump, restart, drop);
     }
 }

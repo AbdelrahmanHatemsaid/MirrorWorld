@@ -5,7 +5,7 @@ namespace MirrorWorld.Rendering;
 
 public sealed class MirrorShimmerPass : IDisposable
 {
-    public static readonly Vector3 DefaultMirrorTint = new(0.84f, 0.82f, 0.96f);
+    public static readonly Vector3 DefaultMirrorTint = new(0.80f, 0.72f, 0.94f);
     public const float DefaultShimmerStrength = 0f;
     public const float DefaultGlowHeight = 0f;
     private const int FloatsPerVertex = 4;

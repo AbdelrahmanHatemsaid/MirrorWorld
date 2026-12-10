@@ -6,8 +6,6 @@ namespace MirrorWorld.Rendering;
 
 public sealed class LevelRenderer
 {
-    private const int PillarSpacing = 6;
-    private const float PillarAlpha = 0.35f;
     private const float SpawnBeaconAlpha = 0.50f;
     private const float KeyBobAmplitude = 2.5f;
     private const float KeyBobSpeed = 4.0f;
@@ -24,7 +22,7 @@ public sealed class LevelRenderer
         float elapsedTime = 0f)
     {
         int spriteRow = world == WorldId.Real ? 0 : 1;
-        DrawBackgroundDetails(batch, tileset, map, world, spriteRow, elapsedTime);
+        WorldThemeRenderer.DrawBackdrop(batch, tileset, map, world, spriteRow, elapsedTime);
         DrawTiles(batch, tileset, map, world, spriteRow);
         DrawSpawnBeacon(batch, items, map, world);
         DrawSpikes(batch, tileset, map, level, world);
@@ -71,34 +69,6 @@ public sealed class LevelRenderer
             };
         }
         return 0;
-    }
-
-    private static void DrawBackgroundDetails(
-        SpriteBatch batch, Texture2D tileset, TileMap map, WorldId world, int spriteRow, float elapsedTime)
-    {
-        SpriteRegion pillar = tileset.GetGridRegion(6, spriteRow);
-        var pillarColor = new Color4(0.85f, 0.88f, 1.0f, PillarAlpha);
-        for (int col = PillarSpacing - 1; col < map.Columns - 1; col += PillarSpacing)
-        {
-            for (int row = 1; row < map.Rows - 1; row++)
-            {
-                if (map.GetTile(world, col, row) == TileType.Empty)
-                {
-                    batch.Draw(tileset, map.GetLocalTileBounds(world, col, row), pillar, pillarColor);
-                }
-            }
-        }
-
-        if (world == WorldId.Mirror)
-        {
-            float sparkleAlpha = 0.25f + 0.15f * MathF.Sin(elapsedTime * 2.5f);
-            SpriteRegion sparkle = tileset.GetGridRegion(7, 1);
-            var sparkleColor = new Color4(0.65f, 0.92f, 1.0f, sparkleAlpha);
-            for (int col = 3; col < map.Columns - 2; col += 5)
-            {
-                batch.Draw(tileset, map.GetLocalTileBounds(world, col, 4), sparkle, sparkleColor);
-            }
-        }
     }
 
     private static void DrawTiles(SpriteBatch batch, Texture2D tileset, TileMap map, WorldId world, int spriteRow)
