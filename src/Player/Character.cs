@@ -25,6 +25,7 @@ public sealed class Character
     public bool IsGrounded { get; set; }
     public bool FacingRight { get; set; } = true;
     public float AnimationTime { get; set; }
+    public float DropThroughTimer { get; set; }
 
     public Box2 Bounds => new(Position, Position + Size);
 
@@ -47,5 +48,6 @@ public sealed class Character
         IsGrounded = false;
         FacingRight = true;
         AnimationTime = 0f;
+        DropThroughTimer = 0f;
     }
 }

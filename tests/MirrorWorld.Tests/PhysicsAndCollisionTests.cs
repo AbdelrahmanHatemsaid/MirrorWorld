@@ -229,4 +229,59 @@ public class PhysicsAndCollisionTests
         // Running straight across a 1-tile platform gap must drop through below y=96 rather than snapping onto col 8
         Assert.True(real.Position.Y < 80f, $"Expected character to fall through 1-tile platform gap, but stayed at y={real.Position.Y}.");
     }
+
+    [Fact]
+    public void OneWayPlatform_PressingDropThrough_DropsDownFromPlatformInBothWorlds()
+    {
+        LevelData level = LevelLoader.LoadFromFile("assets/levels/level4_crossroads.json");
+        var map = new TileMap(level);
+        var physics = new PhysicsSystem();
+
+        // Real row 6 platform at col 5 (y=96); Mirror row 3 platform at col 9 (y=-96)
+        var real = new Character(WorldId.Real, new Vector2(165f, 96f), 1f);
+        var mirror = new Character(WorldId.Mirror, new Vector2(292f, -96f - Character.DefaultHeight), -1f);
+
+        physics.Step(real, InputCommand.None, map, 1f / 60f);
+        physics.Step(mirror, InputCommand.None, map, 1f / 60f);
+        Assert.True(real.IsGrounded);
+        Assert.True(mirror.IsGrounded);
+
+        var dropCmd = new InputCommand(0f, Jump: false, Restart: false, DropThrough: true);
+        physics.Step(real, dropCmd, map, 1f / 60f);
+        physics.Step(mirror, dropCmd, map, 1f / 60f);
+
+        for (int i = 0; i < 20; i++)
+        {
+            physics.Step(real, InputCommand.None, map, 1f / 60f);
+            physics.Step(mirror, InputCommand.None, map, 1f / 60f);
+        }
+
+        Assert.True(real.Position.Y < 80f, $"Expected Real character to drop below platform (y=96), got y={real.Position.Y}.");
+        Assert.True(mirror.Bounds.Max.Y > -80f, $"Expected Mirror character to drop away from platform (maxY=-96), got maxY={mirror.Bounds.Max.Y}.");
+    }
+
+    [Fact]
+    public void SolidGround_PressingDropThrough_StaysGroundedOnSolidFloor()
+    {
+        TileMap map = CreateFlatTestMap();
+        var physics = new PhysicsSystem();
+        var real = Character.CreateAtSpawn(map, WorldId.Real);
+
+        physics.Step(real, InputCommand.None, map, 1f / 60f);
+        Assert.True(real.IsGrounded);
+        Assert.Equal(32f, real.Position.Y, 3);
+
+        var dropCmd = new InputCommand(0f, Jump: false, Restart: false, DropThrough: true);
+        physics.Step(real, dropCmd, map, 1f / 60f);
+
+        Assert.True(real.IsGrounded);
+        Assert.Equal(32f, real.Position.Y, 3);
+    }
+
+    [Fact]
+    public void InputSnapshot_DropPressed_MapsToInputCommandDropThrough()
+    {
+        var snapshot = new InputSnapshot(false, false, false, false, DropPressed: true);
+        Assert.True(snapshot.ToCommand().DropThrough);
+    }
 }

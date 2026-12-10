@@ -19,7 +19,8 @@ public sealed class CollisionResolver
         Vector2 size,
         Vector2 velocity,
         float gravitySign,
-        float dt)
+        float dt,
+        bool ignoreOneWay = false)
     {
         ArgumentNullException.ThrowIfNull(map);
 
@@ -31,7 +32,7 @@ public sealed class CollisionResolver
         ResolveHorizontal(map, world, size, previousPos, ref nextPos, ref nextVel);
 
         nextPos.Y += nextVel.Y * dt;
-        bool grounded = ResolveVertical(map, world, size, previousPos, gravitySign, ref nextPos, ref nextVel);
+        bool grounded = ResolveVertical(map, world, size, previousPos, gravitySign, ref nextPos, ref nextVel, ignoreOneWay);
 
         return new CollisionResult(nextPos, nextVel, grounded);
     }
@@ -79,7 +80,8 @@ public sealed class CollisionResolver
         Vector2 previousPos,
         float gravitySign,
         ref Vector2 pos,
-        ref Vector2 vel)
+        ref Vector2 vel,
+        bool ignoreOneWay)
     {
         bool grounded = false;
         var footBounds = new Box2(pos.X + SupportFootInset, pos.Y, pos.X + size.X - SupportFootInset, pos.Y + size.Y);
@@ -88,7 +90,10 @@ public sealed class CollisionResolver
         {
             if (TileMap.IsOneWayPlatform(hit.Type))
             {
-                grounded |= ResolveOneWayVertical(hit.Bounds, size, previousPos, gravitySign, ref pos, ref vel);
+                if (!ignoreOneWay)
+                {
+                    grounded |= ResolveOneWayVertical(hit.Bounds, size, previousPos, gravitySign, ref pos, ref vel);
+                }
                 continue;
             }
 
